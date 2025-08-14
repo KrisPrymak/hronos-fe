@@ -1,0 +1,47 @@
+@import "../../styles/variables.scss";
+
+.profileContainer {
+  display: flex;
+  gap: 24px;
+}
+
+.avatarSection {
+  text-align: center;
+
+  .avatar {
+    margin-bottom: 16px;
+  }
+
+  .uploadSection {
+    margin-top: 16px;
+  }
+}
+
+.formSection {
+  flex: 1;
+}
+
+.personalInfo {
+  .nameFields {
+    display: flex;
+    gap: 16px;
+  }
+
+  .contactFields {
+    margin-top: 16px;
+  }
+
+  .workFields {
+    margin-top: 16px;
+    display: flex;
+    gap: 16px;
+  }
+
+  .divider {
+    margin: 24px 0;
+  }
+
+  .submitSection {
+    margin-top: 24px;
+  }
+}

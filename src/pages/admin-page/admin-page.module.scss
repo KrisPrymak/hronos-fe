@@ -1,0 +1,221 @@
+@import "../../styles/variables.scss";
+
+.admin-page {
+  padding: 20px;
+
+  .quick-actions {
+    margin-bottom: 32px;
+
+    .action-card {
+      border: 1px solid var(--border-color);
+      transition: all 0.3s ease;
+      cursor: pointer;
+
+      &:hover {
+        border-color: var(--primary-color);
+        box-shadow: var(--shadow-medium);
+        transform: translateY(-2px);
+      }
+
+      .action-content {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 8px;
+
+        .action-icon {
+          font-size: 32px;
+          color: var(--primary-color);
+        }
+
+        .action-title {
+          margin-bottom: 4px;
+          font-size: 16px;
+        }
+
+        .arrow-icon {
+          margin-left: auto;
+          color: var(--text-secondary);
+          transition: transform 0.3s ease;
+        }
+      }
+
+      &:hover .arrow-icon {
+        transform: translateX(4px);
+      }
+    }
+  }
+}
+
+.user-management {
+  margin-bottom: 32px;
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .back-button {
+      align-self: flex-start;
+      color: var(--primary-color);
+      font-size: 14px;
+      padding: 4px 8px;
+      height: auto;
+
+      &:hover {
+        color: var(--primary-hover);
+        background-color: var(--primary-color-10);
+      }
+
+      span {
+        margin-left: 4px;
+      }
+    }
+
+    .title {
+      margin-bottom: 4px;
+    }
+  }
+
+  .alert {
+    margin-bottom: 16px;
+  }
+
+  .user-card {
+    height: 200px;
+
+    .edit-icon {
+      color: var(--primary-color);
+
+      &:hover {
+        color: var(--primary-hover);
+      }
+    }
+
+    .message-icon {
+      color: var(--info-color);
+
+      &:hover {
+        color: var(--info-hover);
+      }
+    }
+
+    .delete-icon {
+      color: var(--error-color);
+
+      &:hover {
+        color: var(--error-hover);
+      }
+    }
+
+    .card-title {
+      .user-name {
+        font-size: 16px;
+      }
+    }
+
+    .card-description {
+      .registration-text {
+        font-size: 12px;
+      }
+    }
+  }
+
+  // Стили для департаментов
+  .department-icon {
+    font-size: 32px;
+    color: var(--primary-color);
+  }
+
+  .department-name {
+    font-size: 16px;
+  }
+
+  // Стили для проектов
+  .project-icon {
+    font-size: 32px;
+    color: var(--primary-color);
+  }
+
+  .project-name {
+    font-size: 16px;
+  }
+
+  .date-text {
+    font-size: 12px;
+  }
+
+  .empty-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 200px;
+
+    .empty-title {
+      font-size: 16px;
+      font-weight: 500;
+    }
+  }
+
+  .form {
+    .form-actions {
+      margin-bottom: 0;
+      text-align: right;
+    }
+  }
+}
+
+.stats-grid {
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-medium);
+    transition: all 0.3s ease;
+  }
+}
+
+.users-table {
+  .action-buttons {
+    display: flex;
+    gap: 8px;
+  }
+
+  .role-tag {
+    &.admin {
+      background-color: var(--error-color);
+      border-color: var(--error-color);
+    }
+
+    &.moderator {
+      background-color: var(--warning-color);
+      border-color: var(--warning-color);
+    }
+
+    &.user {
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+  }
+
+  .status-tag {
+    &.active {
+      background-color: var(--success-color);
+      border-color: var(--success-color);
+    }
+
+    &.blocked {
+      background-color: var(--error-color);
+      border-color: var(--error-color);
+    }
+  }
+}

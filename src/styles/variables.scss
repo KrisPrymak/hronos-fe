@@ -1,0 +1,92 @@
+// Основные цвета
+:root {
+  // Основная палитра
+  --primary-color: #1890ff;
+  --primary-hover: #40a9ff;
+  --primary-active: #096dd9;
+
+  // Цвета состояний
+  --success-color: #52c41a;
+  --success-hover: #73d13d;
+  --warning-color: #faad14;
+  --error-color: #ff4d4f;
+  --info-color: #1890ff;
+
+  // Нейтральные цвета
+  --white: #ffffff;
+  --black: #000000;
+  --gray-1: #f5f5f5;
+  --gray-2: #f0f0f0;
+  --gray-3: #d9d9d9;
+  --gray-4: #bfbfbf;
+  --gray-5: #8c8c8c;
+  --gray-6: #595959;
+  --gray-7: #434343;
+  --gray-8: #262626;
+  --gray-9: #1f1f1f;
+  --gray-10: #141414;
+
+  // Фоновые цвета
+  --background-light: #f0f2f5;
+  --background-white: #ffffff;
+  --background-dark: #001529;
+  --background-sidebar: #001529;
+
+  // Границы
+  --border-color: #d9d9d9;
+  --border-color-dark: #303030;
+  --border-radius: 8px;
+  --border-radius-small: 4px;
+
+  // Тени
+  --shadow-light: 0 2px 8px rgba(0, 0, 0, 0.1);
+  --shadow-medium: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --shadow-dark: 0 6px 16px rgba(0, 0, 0, 0.2);
+
+  // Текстовые цвета
+  --text-primary: rgba(0, 0, 0, 0.85);
+  --text-secondary: rgba(0, 0, 0, 0.65);
+  --text-disabled: rgba(0, 0, 0, 0.25);
+  --text-white: #ffffff;
+  --text-muted: #666666;
+
+  // Статусные цвета для интерфейса
+  --status-online: #52c41a;
+  --status-offline: #ff4d4f;
+  --status-away: #faad14;
+  --status-busy: #f5222d;
+
+  // Цвета для графиков и статистики
+  --chart-blue: #1890ff;
+  --chart-green: #3f8600;
+  --chart-orange: #fa8c16;
+  --chart-red: #f5222d;
+  --chart-purple: #722ed1;
+
+  // Специфичные цвета компонентов
+  --sidebar-background: #001529;
+  --sidebar-text: #ffffff;
+  --sidebar-border: #303030;
+  --header-background: #ffffff;
+  --content-background: #f0f2f5;
+  --card-background: #ffffff;
+}
+
+// SCSS переменные для удобства
+$primary-color: var(--primary-color);
+$primary: var(--primary-color);
+$primary-light: #e6f7ff;
+$success-color: var(--success-color);
+$warning-color: var(--warning-color);
+$error-color: var(--error-color);
+$white: var(--white);
+$black: var(--black);
+$background-light: var(--background-light);
+$background-dark: var(--background-dark);
+$background-hover: var(--gray-1);
+$text-primary: var(--text-primary);
+$text-secondary: var(--text-secondary);
+$text-white: var(--text-white);
+$border-color: var(--border-color);
+$shadow-light: var(--shadow-light);
+$border-radius: var(--border-radius);

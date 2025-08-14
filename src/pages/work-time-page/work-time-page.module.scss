@@ -1,0 +1,36 @@
+@import "../../styles/variables.scss";
+
+.container {
+  margin-bottom: 16px;
+}
+
+.timeCard {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title {
+  color: var(--text-primary);
+}
+
+.statisticValue {
+  color: var(--primary-color);
+  font-weight: bold;
+}
+
+.timelineItem {
+  color: var(--text-primary);
+
+  &.start {
+    color: var(--success-color);
+  }
+
+  &.break {
+    color: var(--info-color);
+  }
+
+  &.current {
+    color: var(--text-secondary);
+  }
+}

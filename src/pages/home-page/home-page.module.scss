@@ -1,0 +1,52 @@
+@import "../../styles/variables.scss";
+
+.home-page {
+  border: none;
+  .welcome-title {
+    color: #000;
+    margin-bottom: 40px !important;
+    font-weight: 400;
+    font-size: 28px;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .features-section {
+    text-align: left;
+    max-width: none;
+
+    .section-header {
+      display: block;
+      font-size: 16px;
+      font-weight: 400;
+      color: #000;
+      margin-bottom: 8px;
+      margin-top: 0;
+    }
+
+    .role-header {
+      display: block;
+      font-size: 16px;
+      font-weight: 400;
+      color: #000;
+      margin-top: 20px;
+      margin-bottom: 8px;
+    }
+
+    .features-list {
+      margin-bottom: 0;
+
+      .ant-list-item {
+        padding: 2px 0;
+        border: none;
+      }
+
+      .feature-item {
+        font-size: 16px;
+        color: #000;
+        line-height: 1.4;
+        font-weight: 400;
+      }
+    }
+  }
+}

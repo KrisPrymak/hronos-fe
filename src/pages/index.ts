@@ -1,0 +1,11 @@
+export { HomePage } from "./home-page/home-page";
+export { ReportsPage } from "./reports-page/reports-page";
+export { EmployeesPage } from "./employees-page/employees-page";
+export { DepartmentsPage } from "./departments-page/departments-page";
+export { WorkTimePage } from "./work-time-page/work-time-page";
+export { ProjectsPage } from "./projects-page/projects-page";
+export { CalendarPage } from "./calendar-page/calendar-page";
+export { FeedbackPage } from "./feedback-page/feedback-page";
+export { ProfilePage } from "./profile-page/profile-page";
+export { AdminPage } from "./admin-page/admin-page";
+export { NewsPage } from "./news-page/news-page";

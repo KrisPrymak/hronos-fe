@@ -1,0 +1,16 @@
+---
+alwaysApply: true
+---
+
+- Allways reply in Russian
+- I use Yarn in this project, not npm
+- After completing any code or task, do not run `yarn dev`, because the project is probably already running on localhost
+- In this project, do not use `export default Sidebar;`. You should use: `export const Sidebar = () => {}`.
+- Functional components must be placed in files with lowercase filenames, not capitalized.
+- File names must be in kebab-case, not camelCase.
+- Please do not use inline styles, styles must be placed in `.module.scss` files.
+- Class names inside `.module.scss` files must be written in kebab-case, but in component files (when imported) use camelCase naming.
+- If the first (parent) container in a component has styles, its class name must match the component name (in camelCase).
+  For example: if the component name is `AdminPage`, the first parent tag must have class name `adminPage`.
+- All colors must be used from the `styles/variables.scss` file. If a required color is not in this file, you should add it there and then use the variable in your styles.
+- Do not use `as` in TypeScript — it defeats the purpose of static typing. Always use proper typing instead.

@@ -1,0 +1,33 @@
+@import "$styles/variables.scss";
+
+.main-layout {
+  display: flex;
+  min-height: 100vh;
+  background: $background-light;
+
+  &__sidebar {
+    flex-shrink: 0;
+  }
+
+  &__content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 24px;
+    overflow-x: auto;
+
+    &-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .main-layout {
+    &__content {
+      margin-left: 0;
+      padding: 16px;
+    }
+  }
+}

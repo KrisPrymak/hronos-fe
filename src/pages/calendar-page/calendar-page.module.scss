@@ -1,0 +1,39 @@
+@import "../../styles/variables.scss";
+
+.calendarContainer {
+  display: flex;
+  gap: 16px;
+}
+
+.calendarSection {
+  flex: 1;
+}
+
+.eventsCard {
+  width: 300px;
+}
+
+.eventList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.eventItem {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-color);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.eventTitle {
+  font-weight: bold;
+  color: var(--text-primary);
+}
+
+.eventDate {
+  color: var(--text-muted);
+  font-size: 12px;
+}

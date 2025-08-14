@@ -1,0 +1,74 @@
+@import "../../styles/variables.scss";
+
+.newsContainer {
+  .newsItem {
+    margin-bottom: 16px;
+
+    &:hover {
+      transform: translateY(-2px);
+      transition: all 0.3s ease;
+    }
+  }
+
+  .newsHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .newsTitle {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .newsActions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .newsStats {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-secondary);
+  }
+
+  .newsDescription {
+    width: 100%;
+  }
+
+  .newsAuthor {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .newsContent {
+    margin-top: 16px;
+    color: var(--text-primary);
+    line-height: 1.6;
+  }
+
+  .categoryTag {
+    &.updates {
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+
+    &.features {
+      background-color: var(--success-color);
+      border-color: var(--success-color);
+    }
+
+    &.security {
+      background-color: var(--error-color);
+      border-color: var(--error-color);
+    }
+
+    &.maintenance {
+      background-color: var(--warning-color);
+      border-color: var(--warning-color);
+    }
+  }
+}
