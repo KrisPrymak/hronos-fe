@@ -46,7 +46,6 @@ export const AdminDepartmentsPage = () => {
   const [departmentToEdit, setDepartmentToEdit] = useState<Department | null>(
     null
   );
-  console.log("departmentToEdit", departmentToEdit);
   const [createForm] = Form.useForm();
   const [editForm] = Form.useForm();
 
@@ -120,11 +119,13 @@ export const AdminDepartmentsPage = () => {
   //   }
   // };
 
-  const handleDeleteClick = (department: Department) =>
-    console.log("fff", department);
+  const handleDeleteClick = (department: Department) => {
+    // Обработка удаления департамента
+  };
 
-  const handleCreateDepartment = (values: Department) =>
-    console.log("fff", values);
+  const handleCreateDepartment = (values: Department) => {
+    // Обработка создания департамента
+  };
 
   return (
     <div className={styles.adminPage}>

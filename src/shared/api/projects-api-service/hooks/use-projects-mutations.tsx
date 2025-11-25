@@ -1,4 +1,3 @@
-import { notification } from "antd";
 import { useSWRConfig } from "swr";
 import useSWRMutation from "swr/mutation";
 
@@ -7,6 +6,9 @@ import { PROJECTS_NOTIFICATIONS } from "../projects-notifications";
 import { PROJECTS_KEYS } from "../projects-url";
 
 import type { CreateUpdateProjectDto } from "../projects-types";
+
+import { getNotificationApi } from "@/shared/helpers/utils/notification-api";
+import { extractErrorMessage } from "@/shared/helpers/utils/notification-helper";
 
 async function createProjectRequest(
   _url: string,
@@ -28,20 +30,30 @@ async function deleteProjectRequest(_url: string, { arg }: { arg: number }) {
 
 export const useProjectsMutations = () => {
   const { mutate } = useSWRConfig();
+  const notificationApi = getNotificationApi();
 
   const { trigger: createProject } = useSWRMutation(
     PROJECTS_KEYS.createProject,
     createProjectRequest,
     {
       onSuccess: () => {
-        notification.success({
+        notificationApi.success({
           message: PROJECTS_NOTIFICATIONS.createProjectSuccess,
+          placement: "topLeft",
+          duration: 4.5,
         });
         mutate([PROJECTS_KEYS.getProjects]);
       },
-      onError: () => {
-        notification.error({
-          message: PROJECTS_NOTIFICATIONS.createProjectError,
+      onError: (error: unknown) => {
+        const errorMessage = extractErrorMessage(
+          error,
+          PROJECTS_NOTIFICATIONS.createProjectError
+        );
+        notificationApi.error({
+          message: errorMessage,
+          description: "Ошибка при создании проекта",
+          placement: "topLeft",
+          duration: 4.5,
         });
       },
     }
@@ -52,14 +64,23 @@ export const useProjectsMutations = () => {
     updateProjectRequest,
     {
       onSuccess: () => {
-        notification.success({
+        notificationApi.success({
           message: PROJECTS_NOTIFICATIONS.updateProjectSuccess,
+          placement: "topLeft",
+          duration: 4.5,
         });
         mutate([PROJECTS_KEYS.getProjects]);
       },
-      onError: () => {
-        notification.error({
-          message: PROJECTS_NOTIFICATIONS.updateProjectError,
+      onError: (error: unknown) => {
+        const errorMessage = extractErrorMessage(
+          error,
+          PROJECTS_NOTIFICATIONS.updateProjectError
+        );
+        notificationApi.error({
+          message: errorMessage,
+          description: "Ошибка при обновлении проекта",
+          placement: "topLeft",
+          duration: 4.5,
         });
       },
     }
@@ -70,14 +91,23 @@ export const useProjectsMutations = () => {
     deleteProjectRequest,
     {
       onSuccess: () => {
-        notification.success({
+        notificationApi.success({
           message: PROJECTS_NOTIFICATIONS.deleteProjectSuccess,
+          placement: "topLeft",
+          duration: 4.5,
         });
         mutate([PROJECTS_KEYS.getProjects]);
       },
-      onError: () => {
-        notification.error({
-          message: PROJECTS_NOTIFICATIONS.deleteProjectError,
+      onError: (error: unknown) => {
+        const errorMessage = extractErrorMessage(
+          error,
+          PROJECTS_NOTIFICATIONS.deleteProjectError
+        );
+        notificationApi.error({
+          message: errorMessage,
+          description: "Ошибка при удалении проекта",
+          placement: "topLeft",
+          duration: 4.5,
         });
       },
     }

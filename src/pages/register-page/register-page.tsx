@@ -1,19 +1,57 @@
+import { useEffect } from "react";
+
 import { UserOutlined, MailOutlined } from "@ant-design/icons";
-import { Typography, Card, Form, Input, Button } from "antd";
-import { Link } from "react-router-dom";
+import { Typography, Card, Form, Input, Button, Select } from "antd";
+import { Link, useNavigate } from "react-router-dom";
 
 import styles from "./register-page.module.scss";
 
+import { useDepartmentsQuery, usePositionsQuery } from "@/shared/api";
 import { useAuthMutations } from "@/shared/api/auth-api-service";
+import { Loading } from "@/shared/components";
+import { getAuthTokens } from "@/shared/helpers/utils/get-auth-token";
 
 const { Title } = Typography;
+const { Option } = Select;
 
 export const RegisterPage = () => {
+  const navigate = useNavigate();
   const { register, isRegistering } = useAuthMutations();
+  const { departments, isLoading: isLoadingDepartments } =
+    useDepartmentsQuery();
+  const { positions, isLoading: isLoadingPositions } = usePositionsQuery();
 
-  const onFinish = async (values: { name: string; email: string }) => {
-    await register(values);
+  useEffect(() => {
+    // Если пользователь уже авторизован, перенаправляем на главную
+    const tokens = getAuthTokens();
+    if (tokens?.accessToken) {
+      navigate("/", { replace: true });
+    }
+  }, [navigate]);
+
+  const onFinish = async (values: {
+    name: string;
+    email: string;
+    departmentId: number;
+    positionId: number;
+  }) => {
+    try {
+      await register({
+        name: values.name,
+        email: values.email,
+        departmentId: Number(values.departmentId),
+        positionId: String(values.positionId),
+      });
+    } catch {
+      // Ошибка уже обработана в хуке
+    }
   };
+
+  const isLoading = isLoadingDepartments || isLoadingPositions;
+
+  if (isLoading) {
+    return <Loading text="Загрузка данных..." />;
+  }
 
   return (
     <div className={styles.registerPage}>
@@ -26,7 +64,11 @@ export const RegisterPage = () => {
           <Form.Item
             label="Имя"
             name="name"
-            rules={[{ required: true, message: "Введите имя" }]}
+            rules={[
+              { required: true, message: "Введите имя" },
+              { min: 2, message: "Имя должно содержать минимум 2 символа" },
+              { max: 100, message: "Имя не должно превышать 100 символов" },
+            ]}
           >
             <Input
               prefix={<UserOutlined />}
@@ -47,7 +89,44 @@ export const RegisterPage = () => {
               prefix={<MailOutlined />}
               placeholder="ivan@example.com"
               size="large"
+              autoComplete="email"
             />
+          </Form.Item>
+
+          <Form.Item
+            label="Отдел"
+            name="departmentId"
+            rules={[{ required: true, message: "Выберите отдел" }]}
+          >
+            <Select
+              placeholder="Выберите отдел"
+              size="large"
+              loading={isLoadingDepartments}
+            >
+              {departments?.map((department) => (
+                <Option key={department.id} value={department.id}>
+                  {department.name}
+                </Option>
+              ))}
+            </Select>
+          </Form.Item>
+
+          <Form.Item
+            label="Должность"
+            name="positionId"
+            rules={[{ required: true, message: "Выберите должность" }]}
+          >
+            <Select
+              placeholder="Выберите должность"
+              size="large"
+              loading={isLoadingPositions}
+            >
+              {positions?.map((position) => (
+                <Option key={position.id} value={position.id}>
+                  {position.name}
+                </Option>
+              ))}
+            </Select>
           </Form.Item>
 
           <Form.Item>

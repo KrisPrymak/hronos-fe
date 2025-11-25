@@ -1,5 +1,14 @@
 export type FeedbackRating = 1 | 2 | 3 | 4 | 5;
 
+export type FeedbackUser = {
+  id: number;
+  name: string;
+  email: string;
+  positionId: number;
+  photo?: string;
+  departmentId: number;
+};
+
 export type Feedback = {
   id: number;
   rating: FeedbackRating;
@@ -7,7 +16,7 @@ export type Feedback = {
   isRead: boolean;
   createdAt: string;
   userId: number;
-  // TODO: Убрать user поле, так как есть userId, а также добавить необязательное поле updatedAt
+  user: FeedbackUser;
 };
 
-export type CreateFeedbackDto = Pick<Feedback, "rating" | "text" | "userId">;
+export type CreateFeedbackDto = Pick<Feedback, "rating" | "text">;

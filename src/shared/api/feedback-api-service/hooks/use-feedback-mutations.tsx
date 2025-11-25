@@ -1,4 +1,3 @@
-import { notification } from "antd";
 import { useSWRConfig } from "swr";
 import useSWRMutation from "swr/mutation";
 
@@ -7,6 +6,9 @@ import { FEEDBACK_NOTIFICATIONS } from "../feedback-notifications";
 import { FEEDBACK_KEYS } from "../feedback-url";
 
 import type { CreateFeedbackDto } from "../feedback-types";
+
+import { getNotificationApi } from "@/shared/helpers/utils/notification-api";
+import { extractErrorMessage } from "@/shared/helpers/utils/notification-helper";
 
 async function createFeedbackRequest(
   _url: string,
@@ -35,20 +37,30 @@ async function deleteFeedbackRequest(_url: string, { arg }: { arg: number }) {
 
 export const useFeedbackMutations = () => {
   const { mutate } = useSWRConfig();
+  const notificationApi = getNotificationApi();
 
   const { trigger: createFeedback } = useSWRMutation(
     FEEDBACK_KEYS.createFeedback,
     createFeedbackRequest,
     {
       onSuccess: () => {
-        notification.success({
+        notificationApi.success({
           message: FEEDBACK_NOTIFICATIONS.createFeedbackSuccess,
+          placement: "topLeft",
+          duration: 4.5,
         });
         mutate([FEEDBACK_KEYS.getFeedback]);
       },
-      onError: () => {
-        notification.error({
-          message: FEEDBACK_NOTIFICATIONS.createFeedbackError,
+      onError: (error: unknown) => {
+        const errorMessage = extractErrorMessage(
+          error,
+          FEEDBACK_NOTIFICATIONS.createFeedbackError
+        );
+        notificationApi.error({
+          message: errorMessage,
+          description: "Ошибка при создании отзыва",
+          placement: "topLeft",
+          duration: 4.5,
         });
       },
     }
@@ -59,14 +71,23 @@ export const useFeedbackMutations = () => {
     readFeedbackRequest,
     {
       onSuccess: () => {
-        notification.success({
+        notificationApi.success({
           message: FEEDBACK_NOTIFICATIONS.readFeedbackSuccess,
+          placement: "topLeft",
+          duration: 4.5,
         });
         mutate([FEEDBACK_KEYS.getFeedback]);
       },
-      onError: () => {
-        notification.error({
-          message: FEEDBACK_NOTIFICATIONS.readFeedbackError,
+      onError: (error: unknown) => {
+        const errorMessage = extractErrorMessage(
+          error,
+          FEEDBACK_NOTIFICATIONS.readFeedbackError
+        );
+        notificationApi.error({
+          message: errorMessage,
+          description: "Ошибка при отметке отзыва как прочитанного",
+          placement: "topLeft",
+          duration: 4.5,
         });
       },
     }
@@ -77,10 +98,24 @@ export const useFeedbackMutations = () => {
     unreadFeedbackRequest,
     {
       onSuccess: () => {
-        notification.success({
+        notificationApi.success({
           message: FEEDBACK_NOTIFICATIONS.unreadFeedbackSuccess,
+          placement: "topLeft",
+          duration: 4.5,
         });
         mutate([FEEDBACK_KEYS.getFeedback]);
+      },
+      onError: (error: unknown) => {
+        const errorMessage = extractErrorMessage(
+          error,
+          FEEDBACK_NOTIFICATIONS.unreadFeedbackError
+        );
+        notificationApi.error({
+          message: errorMessage,
+          description: "Ошибка при отметке отзыва как непрочитанного",
+          placement: "topLeft",
+          duration: 4.5,
+        });
       },
     }
   );
@@ -90,14 +125,23 @@ export const useFeedbackMutations = () => {
     deleteFeedbackRequest,
     {
       onSuccess: () => {
-        notification.success({
+        notificationApi.success({
           message: FEEDBACK_NOTIFICATIONS.deleteFeedbackSuccess,
+          placement: "topLeft",
+          duration: 4.5,
         });
         mutate([FEEDBACK_KEYS.getFeedback]);
       },
-      onError: () => {
-        notification.error({
-          message: FEEDBACK_NOTIFICATIONS.deleteFeedbackError,
+      onError: (error: unknown) => {
+        const errorMessage = extractErrorMessage(
+          error,
+          FEEDBACK_NOTIFICATIONS.deleteFeedbackError
+        );
+        notificationApi.error({
+          message: errorMessage,
+          description: "Ошибка при удалении отзыва",
+          placement: "topLeft",
+          duration: 4.5,
         });
       },
     }

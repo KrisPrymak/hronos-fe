@@ -4,6 +4,12 @@ import {
   CommentOutlined,
 } from "@ant-design/icons";
 import { Typography, Button } from "antd";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+import pdfMake from "pdfmake/build/pdfmake";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+import pdfFonts from "pdfmake/build/vfs_fonts";
 import { Link } from "react-router-dom";
 
 import styles from "./reports-page.module.scss";
@@ -12,154 +18,51 @@ import {
   useFeedbackJsonQuery,
   useProjectsJsonQuery,
   useUsersJsonQuery,
+  useUsersCsvQuery,
+  useProjectsCsvQuery,
+  useFeedbackCsvQuery,
 } from "@/shared/api";
+
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+pdfMake.vfs = pdfFonts.pdfMake?.vfs || pdfFonts;
 
 const { Title } = Typography;
 
 type ReportType = "users" | "projects" | "feedback";
 
+const parseCsvToArray = (csv: string): string[][] => {
+  const lines = csv.split("\n").filter((line) => line.trim());
+  return lines.map((line) => {
+    const values: string[] = [];
+    let currentValue = "";
+    let insideQuotes = false;
+
+    for (let i = 0; i < line.length; i++) {
+      const char = line[i];
+
+      if (char === '"') {
+        insideQuotes = !insideQuotes;
+      } else if (char === "," && !insideQuotes) {
+        values.push(currentValue.trim());
+        currentValue = "";
+      } else {
+        currentValue += char;
+      }
+    }
+
+    values.push(currentValue.trim());
+    return values;
+  });
+};
+
 export const ReportsPage = () => {
   const { usersJson } = useUsersJsonQuery();
   const { projectsJson } = useProjectsJsonQuery();
   const { feedbackJson } = useFeedbackJsonQuery();
-
-  // const { usersCsv } = useUsersCsvQuery();
-  // const { projectsCsv } = useProjectsCsvQuery();
-  // const { feedbackCsv } = useFeedbackCsvQuery();
-
-  // const downloadReportPDF = (type: ReportType) => {
-  //   let csvData: string | undefined;
-  //   let fileName: string;
-  //   let reportTitle: string;
-
-  //   // Определяем данные и настройки для каждого типа отчета
-  //   switch (type) {
-  //     case "users":
-  //       csvData = usersCsv;
-  //       fileName = "Отчет_Сотрудники.pdf";
-  //       reportTitle = "Отчет по сотрудникам";
-  //       break;
-  //     case "projects":
-  //       csvData = projectsCsv;
-  //       fileName = "Отчет_Проекты.pdf";
-  //       reportTitle = "Отчет по проектам";
-  //       break;
-  //     case "feedback":
-  //       csvData = feedbackCsv;
-  //       fileName = "Отчет_Обратная_связь.pdf";
-  //       reportTitle = "Отчет по обратной связи";
-  //       break;
-  //     default:
-  //       message.error("Неизвестный тип отчета");
-  //       return;
-  //   }
-
-  //   if (!csvData) {
-  //     message.error("Данные для отчета недоступны");
-  //     return;
-  //   }
-
-  //   try {
-  //     // Парсим CSV данные
-  //     const rows = csvData.split("\n").filter((row) => row.trim());
-  //     if (rows.length === 0) {
-  //       message.error("Отчет пуст");
-  //       return;
-  //     }
-
-  //     const headers = rows[0].split(",").map((header) => header.trim());
-  //     const data = rows
-  //       .slice(1)
-  //       .map((row) => row.split(",").map((cell) => cell.trim()));
-
-  //     // Создаем документ для pdfMake
-  //     const currentDate = new Date().toLocaleDateString("ru-RU");
-
-  //     // const docDefinition = {
-  //     //   pageSize: "A4",
-  //     //   pageOrientation: "landscape" as const,
-  //     //   pageMargins: [20, 60, 20, 40],
-  //     //   header: {
-  //     //     text: reportTitle,
-  //     //     style: "header",
-  //     //     alignment: "center" as const,
-  //     //   },
-  //     //   content: [
-  //     //     {
-  //     //       text: `Дата создания: ${currentDate}`,
-  //     //       style: "subheader",
-  //     //       alignment: "center" as const,
-  //     //       margin: [0, 0, 0, 20],
-  //     //     },
-  //     //     {
-  //     //       table: {
-  //     //         headerRows: 1,
-  //     //         widths: Array(headers.length).fill("*"),
-  //     //         body: [
-  //     //           // Заголовки
-  //     //           headers.map((header) => ({
-  //     //             text: header,
-  //     //             style: "tableHeader",
-  //     //           })),
-  //     //           // Данные
-  //     //           ...data.map((row) =>
-  //     //             row.map((cell) => ({
-  //     //               text: cell,
-  //     //               style: "tableCell",
-  //     //             }))
-  //     //           ),
-  //     //         ],
-  //     //       },
-  //     //       layout: {
-  //     //         fillColor: (rowIndex: number) => {
-  //     //           return rowIndex === 0
-  //     //             ? "#1890ff"
-  //     //             : rowIndex % 2 === 0
-  //     //               ? "#f5f5f5"
-  //     //               : null;
-  //     //         },
-  //     //         hLineWidth: () => 0.5,
-  //     //         vLineWidth: () => 0.5,
-  //     //         hLineColor: () => "#d9d9d9",
-  //     //         vLineColor: () => "#d9d9d9",
-  //     //       },
-  //     //     },
-  //     //   ],
-  //     //   styles: {
-  //     //     header: {
-  //     //       fontSize: 18,
-  //     //       bold: true,
-  //     //       color: "#1890ff",
-  //     //       margin: [0, 10, 0, 10],
-  //     //     },
-  //     //     subheader: {
-  //     //       fontSize: 12,
-  //     //       color: "#666666",
-  //     //     },
-  //     //     tableHeader: {
-  //     //       bold: true,
-  //     //       fontSize: 10,
-  //     //       color: "#ffffff",
-  //     //       alignment: "center" as const,
-  //     //     },
-  //     //     tableCell: {
-  //     //       fontSize: 9,
-  //     //       color: "#262626",
-  //     //       alignment: "center" as const,
-  //     //     },
-  //     //   },
-  //     //   defaultStyle: {
-  //     //     font: "Roboto",
-  //     //   },
-  //     // };
-
-  //     // Генерируем и скачиваем PDF
-  //     message.success("PDF отчет успешно скачан");
-  //   } catch (error) {
-  //     console.error("Ошибка при создании PDF:", error);
-  //     message.error("Ошибка при создании PDF отчета");
-  //   }
-  // };
+  const { usersCsv } = useUsersCsvQuery();
+  const { projectsCsv } = useProjectsCsvQuery();
+  const { feedbackCsv } = useFeedbackCsvQuery();
 
   const downloadReportJSON = (type: ReportType) => {
     const jsonDataMap: Record<ReportType, string | undefined> = {
@@ -186,8 +89,97 @@ export const ReportsPage = () => {
       link.href = URL.createObjectURL(blob);
       link.download = fileName;
       link.click();
-    } else {
-      console.error("Invalid report type or empty data");
+    }
+  };
+
+  const downloadReportPDF = async (type: ReportType) => {
+    const csvDataMap: Record<ReportType, string | undefined> = {
+      users: usersCsv,
+      projects: projectsCsv,
+      feedback: feedbackCsv,
+    };
+
+    const fileNames: Record<ReportType, string> = {
+      users: "users.pdf",
+      projects: "projects.pdf",
+      feedback: "feedback.pdf",
+    };
+
+    const titles: Record<ReportType, string> = {
+      users: "Отчет по сотрудникам",
+      projects: "Отчет по проектам",
+      feedback: "Отчет по фидбеку",
+    };
+
+    const csvData = csvDataMap[type];
+    const fileName = fileNames[type];
+    const title = titles[type];
+
+    if (!csvData) {
+      return;
+    }
+
+    try {
+      const rows = parseCsvToArray(csvData);
+      if (rows.length === 0) {
+        return;
+      }
+
+      const headers = rows[0];
+      const dataRows = rows.slice(1);
+
+      const tableBody = [
+        headers.map((header) => ({
+          text: header,
+          style: "tableHeader",
+          bold: true,
+        })),
+        ...dataRows.map((row) =>
+          row.map((cell) => ({
+            text: cell || "",
+            style: "tableCell",
+          }))
+        ),
+      ];
+
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      const docDefinition = {
+        content: [
+          { text: title, style: "header", margin: [0, 0, 0, 20] },
+          {
+            table: {
+              headerRows: 1,
+              widths: headers.map(() => "*"),
+              body: tableBody,
+            },
+            layout: "lightHorizontalLines",
+          },
+        ],
+        styles: {
+          header: {
+            fontSize: 18,
+            bold: true,
+            alignment: "center",
+          },
+          tableHeader: {
+            fillColor: "#eeeeee",
+            margin: [5, 5, 5, 5],
+          },
+          tableCell: {
+            margin: [5, 5, 5, 5],
+          },
+        },
+        defaultStyle: {
+          fontSize: 10,
+        },
+      };
+
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      pdfMake.createPdf(docDefinition).download(fileName);
+    } catch {
+      // Ошибка генерации PDF
     }
   };
 
@@ -250,6 +242,7 @@ export const ReportsPage = () => {
               size="large"
               icon={report.icon}
               className={styles.reportButton}
+              onClick={() => downloadReportPDF(report.type)}
             >
               {report.title} PDF
             </Button>

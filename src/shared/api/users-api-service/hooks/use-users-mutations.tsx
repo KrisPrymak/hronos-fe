@@ -1,4 +1,3 @@
-import { notification } from "antd";
 import { useSWRConfig } from "swr";
 import useSWRMutation from "swr/mutation";
 
@@ -7,6 +6,9 @@ import { USERS_NOTIFICATIONS } from "../users-notifications";
 import { USERS_KEYS } from "../users-url";
 
 import type { CreateUserDto, UpdateUserDto } from "../users-types";
+
+import { getNotificationApi } from "@/shared/helpers/utils/notification-api";
+import { extractErrorMessage } from "@/shared/helpers/utils/notification-helper";
 
 async function createUserRequest(
   _url: string,
@@ -28,20 +30,30 @@ async function deleteUserRequest(_url: string, { arg }: { arg: string }) {
 
 export const useUsersMutations = () => {
   const { mutate } = useSWRConfig();
+  const notificationApi = getNotificationApi();
 
   const { trigger: createUser } = useSWRMutation(
     USERS_KEYS.createUser,
     createUserRequest,
     {
       onSuccess: () => {
-        notification.success({
+        notificationApi.success({
           message: USERS_NOTIFICATIONS.createUserSuccess,
+          placement: "topLeft",
+          duration: 4.5,
         });
         mutate([USERS_KEYS.getUsers]);
       },
-      onError: () => {
-        notification.error({
-          message: USERS_NOTIFICATIONS.createUserError,
+      onError: (error: unknown) => {
+        const errorMessage = extractErrorMessage(
+          error,
+          USERS_NOTIFICATIONS.createUserError
+        );
+        notificationApi.error({
+          message: errorMessage,
+          description: "Ошибка при создании пользователя",
+          placement: "topLeft",
+          duration: 4.5,
         });
       },
     }
@@ -51,15 +63,29 @@ export const useUsersMutations = () => {
     USERS_KEYS.updateUser,
     updateUserRequest,
     {
-      onSuccess: () => {
-        notification.success({
+      onSuccess: (_data, _key, config) => {
+        notificationApi.success({
           message: USERS_NOTIFICATIONS.updateUserSuccess,
+          placement: "topLeft",
+          duration: 4.5,
         });
         mutate([USERS_KEYS.getUsers]);
+        // Получаем userId из аргументов, переданных в trigger
+        const userId = (config as { arg?: { id: string } })?.arg?.id;
+        if (userId) {
+          mutate([USERS_KEYS.getUserById, userId]);
+        }
       },
-      onError: () => {
-        notification.error({
-          message: USERS_NOTIFICATIONS.updateUserError,
+      onError: (error: unknown) => {
+        const errorMessage = extractErrorMessage(
+          error,
+          USERS_NOTIFICATIONS.updateUserError
+        );
+        notificationApi.error({
+          message: errorMessage,
+          description: "Ошибка при обновлении данных профиля",
+          placement: "topLeft",
+          duration: 4.5,
         });
       },
     }
@@ -70,14 +96,23 @@ export const useUsersMutations = () => {
     deleteUserRequest,
     {
       onSuccess: () => {
-        notification.success({
+        notificationApi.success({
           message: USERS_NOTIFICATIONS.deleteUserSuccess,
+          placement: "topLeft",
+          duration: 4.5,
         });
         mutate([USERS_KEYS.getUsers]);
       },
-      onError: () => {
-        notification.error({
-          message: USERS_NOTIFICATIONS.deleteUserError,
+      onError: (error: unknown) => {
+        const errorMessage = extractErrorMessage(
+          error,
+          USERS_NOTIFICATIONS.deleteUserError
+        );
+        notificationApi.error({
+          message: errorMessage,
+          description: "Ошибка при удалении пользователя",
+          placement: "topLeft",
+          duration: 4.5,
         });
       },
     }

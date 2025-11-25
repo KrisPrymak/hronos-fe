@@ -1,4 +1,3 @@
-import { notification } from "antd";
 import { useSWRConfig } from "swr";
 import useSWRMutation from "swr/mutation";
 
@@ -7,6 +6,9 @@ import { DEPARTMENTS_NOTIFICATIONS } from "../departments-notifications";
 import { DEPARTMENTS_KEYS } from "../departments-url";
 
 import type { CreateUpdateDepartmentDto } from "../departments-types";
+
+import { getNotificationApi } from "@/shared/helpers/utils/notification-api";
+import { extractErrorMessage } from "@/shared/helpers/utils/notification-helper";
 
 async function createDepartmentRequest(
   _url: string,
@@ -28,20 +30,30 @@ async function deleteDepartmentRequest(_url: string, { arg }: { arg: number }) {
 
 export const useDepartmentsMutations = () => {
   const { mutate } = useSWRConfig();
+  const notificationApi = getNotificationApi();
 
   const { trigger: createDepartment } = useSWRMutation(
     DEPARTMENTS_KEYS.createDepartment,
     createDepartmentRequest,
     {
       onSuccess: () => {
-        notification.success({
+        notificationApi.success({
           message: DEPARTMENTS_NOTIFICATIONS.createDepartmentSuccess,
+          placement: "topLeft",
+          duration: 4.5,
         });
         mutate([DEPARTMENTS_KEYS.getDepartments]);
       },
-      onError: () => {
-        notification.error({
-          message: DEPARTMENTS_NOTIFICATIONS.createDepartmentError,
+      onError: (error: unknown) => {
+        const errorMessage = extractErrorMessage(
+          error,
+          DEPARTMENTS_NOTIFICATIONS.createDepartmentError
+        );
+        notificationApi.error({
+          message: errorMessage,
+          description: "Ошибка при создании департамента",
+          placement: "topLeft",
+          duration: 4.5,
         });
       },
     }
@@ -52,14 +64,23 @@ export const useDepartmentsMutations = () => {
     updateDepartmentRequest,
     {
       onSuccess: () => {
-        notification.success({
+        notificationApi.success({
           message: DEPARTMENTS_NOTIFICATIONS.updateDepartmentSuccess,
+          placement: "topLeft",
+          duration: 4.5,
         });
         mutate([DEPARTMENTS_KEYS.getDepartments]);
       },
-      onError: () => {
-        notification.error({
-          message: DEPARTMENTS_NOTIFICATIONS.updateDepartmentError,
+      onError: (error: unknown) => {
+        const errorMessage = extractErrorMessage(
+          error,
+          DEPARTMENTS_NOTIFICATIONS.updateDepartmentError
+        );
+        notificationApi.error({
+          message: errorMessage,
+          description: "Ошибка при обновлении департамента",
+          placement: "topLeft",
+          duration: 4.5,
         });
       },
     }
@@ -70,14 +91,23 @@ export const useDepartmentsMutations = () => {
     deleteDepartmentRequest,
     {
       onSuccess: () => {
-        notification.success({
+        notificationApi.success({
           message: DEPARTMENTS_NOTIFICATIONS.deleteDepartmentSuccess,
+          placement: "topLeft",
+          duration: 4.5,
         });
         mutate([DEPARTMENTS_KEYS.getDepartments]);
       },
-      onError: () => {
-        notification.error({
-          message: DEPARTMENTS_NOTIFICATIONS.deleteDepartmentError,
+      onError: (error: unknown) => {
+        const errorMessage = extractErrorMessage(
+          error,
+          DEPARTMENTS_NOTIFICATIONS.deleteDepartmentError
+        );
+        notificationApi.error({
+          message: errorMessage,
+          description: "Ошибка при удалении департамента",
+          placement: "topLeft",
+          duration: 4.5,
         });
       },
     }

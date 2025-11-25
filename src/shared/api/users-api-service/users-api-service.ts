@@ -15,6 +15,29 @@ class UsersApiService extends BaseApiService {
   }
 
   async updateUser(id: string, user: UpdateUserDto) {
+    // Если есть файл, отправляем FormData
+    if (user.file) {
+      const formData = new FormData();
+
+      if (user.name) {
+        formData.append("name", user.name);
+      }
+      if (user.email) {
+        formData.append("email", user.email);
+      }
+      if (user.departmentId) {
+        formData.append("departmentId", user.departmentId);
+      }
+      if (user.positionId) {
+        formData.append("positionId", user.positionId);
+      }
+      formData.append("file", user.file);
+
+      // Axios автоматически установит Content-Type для FormData
+      return this.put<User>(USERS_URL.userById(id), formData);
+    }
+
+    // Иначе отправляем обычный JSON
     return this.put<User>(USERS_URL.userById(id), user);
   }
 

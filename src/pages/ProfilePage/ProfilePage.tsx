@@ -19,7 +19,7 @@ const ProfilePage = () => {
   const [form] = Form.useForm();
 
   const onFinish = (values: any) => {
-    console.log("Profile updated:", values);
+    // Профиль обновлен
   };
 
   return (

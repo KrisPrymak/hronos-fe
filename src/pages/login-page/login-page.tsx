@@ -1,18 +1,34 @@
+import { useEffect } from "react";
+
 import { UserOutlined } from "@ant-design/icons";
 import { Typography, Card, Form, Input, Button } from "antd";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import styles from "./login-page.module.scss";
 
 import { useAuthMutations } from "@/shared/api/auth-api-service";
+import { getAuthTokens } from "@/shared/helpers/utils/get-auth-token";
 
 const { Title } = Typography;
 
 export const LoginPage = () => {
+  const navigate = useNavigate();
   const { login, isLoggingIn } = useAuthMutations();
 
+  useEffect(() => {
+    // Если пользователь уже авторизован, перенаправляем на главную
+    const tokens = getAuthTokens();
+    if (tokens?.accessToken) {
+      navigate("/", { replace: true });
+    }
+  }, [navigate]);
+
   const onFinish = async (values: { email: string }) => {
-    await login(values);
+    try {
+      await login(values);
+    } catch {
+      // Ошибка уже обработана в хуке
+    }
   };
 
   return (

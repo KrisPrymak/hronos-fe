@@ -1,4 +1,3 @@
-import { notification } from "antd";
 import { useSWRConfig } from "swr";
 import useSWRMutation from "swr/mutation";
 
@@ -7,6 +6,9 @@ import { POSITIONS_NOTIFICATIONS } from "../positions-notifications";
 import { POSITIONS_KEYS } from "../positions-url";
 
 import type { CreateUpdatePositionDto } from "../positions-types";
+
+import { getNotificationApi } from "@/shared/helpers/utils/notification-api";
+import { extractErrorMessage } from "@/shared/helpers/utils/notification-helper";
 
 async function createPositionRequest(
   _url: string,
@@ -28,20 +30,30 @@ async function deletePositionRequest(_url: string, { arg }: { arg: number }) {
 
 export const usePositionsMutations = () => {
   const { mutate } = useSWRConfig();
+  const notificationApi = getNotificationApi();
 
   const { trigger: createPosition } = useSWRMutation(
     POSITIONS_KEYS.createPosition,
     createPositionRequest,
     {
       onSuccess: () => {
-        notification.success({
+        notificationApi.success({
           message: POSITIONS_NOTIFICATIONS.createPositionSuccess,
+          placement: "topLeft",
+          duration: 4.5,
         });
         mutate([POSITIONS_KEYS.getPositions]);
       },
-      onError: () => {
-        notification.error({
-          message: POSITIONS_NOTIFICATIONS.createPositionError,
+      onError: (error: unknown) => {
+        const errorMessage = extractErrorMessage(
+          error,
+          POSITIONS_NOTIFICATIONS.createPositionError
+        );
+        notificationApi.error({
+          message: errorMessage,
+          description: "Ошибка при создании должности",
+          placement: "topLeft",
+          duration: 4.5,
         });
       },
     }
@@ -52,14 +64,23 @@ export const usePositionsMutations = () => {
     updatePositionRequest,
     {
       onSuccess: () => {
-        notification.success({
+        notificationApi.success({
           message: POSITIONS_NOTIFICATIONS.updatePositionSuccess,
+          placement: "topLeft",
+          duration: 4.5,
         });
         mutate([POSITIONS_KEYS.getPositions]);
       },
-      onError: () => {
-        notification.error({
-          message: POSITIONS_NOTIFICATIONS.updatePositionError,
+      onError: (error: unknown) => {
+        const errorMessage = extractErrorMessage(
+          error,
+          POSITIONS_NOTIFICATIONS.updatePositionError
+        );
+        notificationApi.error({
+          message: errorMessage,
+          description: "Ошибка при обновлении должности",
+          placement: "topLeft",
+          duration: 4.5,
         });
       },
     }
@@ -70,14 +91,23 @@ export const usePositionsMutations = () => {
     deletePositionRequest,
     {
       onSuccess: () => {
-        notification.success({
+        notificationApi.success({
           message: POSITIONS_NOTIFICATIONS.deletePositionSuccess,
+          placement: "topLeft",
+          duration: 4.5,
         });
         mutate([POSITIONS_KEYS.getPositions]);
       },
-      onError: () => {
-        notification.error({
-          message: POSITIONS_NOTIFICATIONS.deletePositionError,
+      onError: (error: unknown) => {
+        const errorMessage = extractErrorMessage(
+          error,
+          POSITIONS_NOTIFICATIONS.deletePositionError
+        );
+        notificationApi.error({
+          message: errorMessage,
+          description: "Ошибка при удалении должности",
+          placement: "topLeft",
+          duration: 4.5,
         });
       },
     }

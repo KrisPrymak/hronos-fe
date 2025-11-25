@@ -23,3 +23,15 @@ export const useUsersQuery = () => {
     // totalPages: data?.totalPages,
   };
 };
+
+export const useUserByIdQuery = (id: string | null) => {
+  const { data, isLoading } = useSWR(
+    id ? [USERS_KEYS.getUserById, id] : null,
+    () => (id ? usersApiService.getUserById(id) : Promise.resolve(undefined))
+  );
+
+  return {
+    isLoading,
+    user: data,
+  };
+};

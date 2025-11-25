@@ -13,6 +13,43 @@
   width: 400px;
 }
 
+.reviewsCard {
+  :global(.ant-card-body) {
+    padding: 16px;
+  }
+}
+
+.reviewsList {
+  max-height: 600px;
+  overflow-y: auto;
+  padding-right: 8px;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: var(--bg-secondary);
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--text-secondary);
+    border-radius: 3px;
+
+    &:hover {
+      background: var(--text-primary);
+    }
+  }
+}
+
+.loadingContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
 .reviewItem {
   .reviewText {
     margin-bottom: 8px;

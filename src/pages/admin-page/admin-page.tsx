@@ -1,8 +1,8 @@
+import { useMemo } from "react";
+
 import {
   UserOutlined,
   SettingOutlined,
-  DatabaseOutlined,
-  SecurityScanOutlined,
   ApartmentOutlined,
   ProjectOutlined,
   ArrowRightOutlined,
@@ -22,22 +22,54 @@ import { useNavigate } from "react-router-dom";
 
 import styles from "./admin-page.module.scss";
 
+import { useDepartmentsQuery } from "@/shared/api/departments-api-service";
+import { useNewsQuery } from "@/shared/api/news-api-service";
+import { useProjectsQuery } from "@/shared/api/projects-api-service";
+import { useUsersQuery } from "@/shared/api/users-api-service";
+import { Loading } from "@/shared/components";
+import { useUserRole } from "@/shared/hooks/use-user-role";
+
 const { Title, Text } = Typography;
 
 export const AdminPage = () => {
   const navigate = useNavigate();
+  const { isSuperAdmin } = useUserRole();
+  const { users, isLoading: isLoadingUsers } = useUsersQuery();
+  const { departments, isLoading: isLoadingDepartments } =
+    useDepartmentsQuery();
+  const { projects, isLoading: isLoadingProjects } = useProjectsQuery();
+  const { total: totalNews, isLoading: isLoadingNews } = useNewsQuery(1, 1);
 
-  const systemStats = [
-    { title: "Всего пользователей", value: 156, icon: <UserOutlined /> },
-    { title: "Активных сессий", value: 42, icon: <SecurityScanOutlined /> },
-    {
-      title: "Использование БД",
-      value: 78,
-      suffix: "%",
-      icon: <DatabaseOutlined />,
-    },
-    { title: "Системных задач", value: 12, icon: <SettingOutlined /> },
-  ];
+  const systemStats = useMemo(() => {
+    const totalUsers = users?.length || 0;
+    const totalDepartments = departments?.length || 0;
+    const totalProjects = projects?.length || 0;
+
+    return [
+      {
+        title: "Всего пользователей",
+        value: totalUsers,
+        icon: <UserOutlined />,
+      },
+      {
+        title: "Департаментов",
+        value: totalDepartments,
+        icon: <ApartmentOutlined />,
+      },
+      { title: "Проектов", value: totalProjects, icon: <ProjectOutlined /> },
+      { title: "Новостей", value: totalNews, icon: <SettingOutlined /> },
+    ];
+  }, [users, departments, projects, totalNews]);
+
+  const isLoading =
+    isLoadingUsers ||
+    isLoadingDepartments ||
+    isLoadingProjects ||
+    isLoadingNews;
+
+  if (isLoading) {
+    return <Loading text="Загрузка статистики..." />;
+  }
 
   const staticUsers = [
     {
@@ -134,26 +166,28 @@ export const AdminPage = () => {
       {/* Быстрые действия */}
       <Card title="Быстрые действия" className={styles.quickActions}>
         <Row gutter={[16, 16]}>
-          <Col xs={24} sm={12} md={8}>
-            <Card
-              hoverable
-              className={styles.actionCard}
-              onClick={() => navigate("/admin/users")}
-            >
-              <div className={styles.actionContent}>
-                <UserOutlined className={styles.actionIcon} />
-                <div>
-                  <Title level={4} className={styles.actionTitle}>
-                    Управление пользователями
-                  </Title>
-                  <Text type="secondary">
-                    Создание, редактирование и удаление пользователей
-                  </Text>
+          {isSuperAdmin && (
+            <Col xs={24} sm={12} md={8}>
+              <Card
+                hoverable
+                className={styles.actionCard}
+                onClick={() => navigate("/admin/users")}
+              >
+                <div className={styles.actionContent}>
+                  <UserOutlined className={styles.actionIcon} />
+                  <div>
+                    <Title level={4} className={styles.actionTitle}>
+                      Управление пользователями
+                    </Title>
+                    <Text type="secondary">
+                      Создание, редактирование и удаление пользователей
+                    </Text>
+                  </div>
+                  <ArrowRightOutlined className={styles.arrowIcon} />
                 </div>
-                <ArrowRightOutlined className={styles.arrowIcon} />
-              </div>
-            </Card>
-          </Col>
+              </Card>
+            </Col>
+          )}
           <Col xs={24} sm={12} md={8}>
             <Card
               hoverable
@@ -174,20 +208,42 @@ export const AdminPage = () => {
               </div>
             </Card>
           </Col>
+          {isSuperAdmin && (
+            <Col xs={24} sm={12} md={8}>
+              <Card
+                hoverable
+                className={styles.actionCard}
+                onClick={() => navigate("/admin/projects")}
+              >
+                <div className={styles.actionContent}>
+                  <ProjectOutlined className={styles.actionIcon} />
+                  <div>
+                    <Title level={4} className={styles.actionTitle}>
+                      Управление проектами
+                    </Title>
+                    <Text type="secondary">
+                      Создание, редактирование и удаление проектов
+                    </Text>
+                  </div>
+                  <ArrowRightOutlined className={styles.arrowIcon} />
+                </div>
+              </Card>
+            </Col>
+          )}
           <Col xs={24} sm={12} md={8}>
             <Card
               hoverable
               className={styles.actionCard}
-              onClick={() => navigate("/admin/projects")}
+              onClick={() => navigate("/admin/news")}
             >
               <div className={styles.actionContent}>
-                <ProjectOutlined className={styles.actionIcon} />
+                <SettingOutlined className={styles.actionIcon} />
                 <div>
                   <Title level={4} className={styles.actionTitle}>
-                    Управление проектами
+                    Управление новостями
                   </Title>
                   <Text type="secondary">
-                    Создание, редактирование и удаление проектов
+                    Создание, редактирование и удаление новостей
                   </Text>
                 </div>
                 <ArrowRightOutlined className={styles.arrowIcon} />
@@ -207,7 +263,6 @@ export const AdminPage = () => {
                 title={stat.title}
                 value={stat.value}
                 prefix={stat.icon}
-                suffix={stat.suffix}
               />
             </Card>
           </Col>

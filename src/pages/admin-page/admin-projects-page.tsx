@@ -24,14 +24,20 @@ import {
   Popconfirm,
   Tag,
 } from "antd";
+import dayjs, { type Dayjs } from "dayjs";
 import { useNavigate } from "react-router-dom";
 
 import styles from "./admin-page.module.scss";
 
-import type { Project } from "$shared/api/projects-api-service/projects-types";
-import type { Dayjs } from "dayjs";
+import type {
+  Project,
+  CreateUpdateProjectDto,
+} from "@/shared/api/projects-api-service/projects-types";
 
-import { useProjectsQuery } from "$shared/api/projects-api-service/hooks";
+import {
+  useProjectsQuery,
+  useProjectsMutations,
+} from "@/shared/api/projects-api-service/hooks";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -52,9 +58,10 @@ export const AdminProjectsPage = () => {
   const [projectToEdit, setProjectToEdit] = useState<Project | null>(null);
   const [createForm] = Form.useForm<ProjectFormValues>();
   const [editForm] = Form.useForm<ProjectFormValues>();
-  console.log(projectToEdit);
 
   const { projects } = useProjectsQuery();
+  const { createProject, updateProject, deleteProject } =
+    useProjectsMutations();
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -83,6 +90,53 @@ export const AdminProjectsPage = () => {
         return "Отменен";
       default:
         return status;
+    }
+  };
+
+  const handleEditClick = (project: Project) => {
+    setProjectToEdit(project);
+    editForm.setFieldsValue({
+      name: project.name || "",
+      description: project.description || "",
+      status: project.status || "active",
+      startDate: project.startDate ? dayjs(project.startDate) : null,
+      endDate: project.endDate ? dayjs(project.endDate) : null,
+    });
+    setIsEditModalOpen(true);
+  };
+
+  const handleDeleteClick = async (project: Project) => {
+    await deleteProject(project.id);
+  };
+
+  const handleCreateProject = async (values: ProjectFormValues) => {
+    const createData: CreateUpdateProjectDto = {
+      name: values.name,
+      description: values.description,
+      status: values.status,
+      startDate: values.startDate?.toISOString(),
+      endDate: values.endDate?.toISOString(),
+    };
+
+    await createProject(createData);
+    setIsCreateModalOpen(false);
+    createForm.resetFields();
+  };
+
+  const handleUpdateProject = async (values: ProjectFormValues) => {
+    if (projectToEdit) {
+      const updateData: CreateUpdateProjectDto = {
+        name: values.name,
+        description: values.description,
+        status: values.status,
+        startDate: values.startDate?.toISOString(),
+        endDate: values.endDate?.toISOString(),
+      };
+
+      await updateProject({ id: projectToEdit.id, data: updateData });
+      setIsEditModalOpen(false);
+      editForm.resetFields();
+      setProjectToEdit(null);
     }
   };
 
@@ -136,14 +190,14 @@ export const AdminProjectsPage = () => {
                 actions={[
                   <EditOutlined
                     key="edit"
-                    onClick={() => console.log(project)}
+                    onClick={() => handleEditClick(project)}
                     className={styles.editIcon}
                   />,
                   <Popconfirm
                     key="delete"
                     title="Удалить проект?"
                     description="Это действие нельзя отменить"
-                    onConfirm={() => console.log(project)}
+                    onConfirm={() => handleDeleteClick(project)}
                     okText="Удалить"
                     cancelText="Отмена"
                   >
@@ -170,13 +224,27 @@ export const AdminProjectsPage = () => {
                       <Text type="secondary">
                         {project.description || "Без описания"}
                       </Text>
-                      <Tag color={getStatusColor(project.name)}>
-                        {getStatusText(project.name)}
-                      </Tag>
-                      <Text type="secondary" className={styles.dateText}>
-                        Начало:{" "}
-                        {new Date(project.name).toLocaleDateString("ru-RU")}
-                      </Text>
+                      {project.status && (
+                        <Tag color={getStatusColor(project.status)}>
+                          {getStatusText(project.status)}
+                        </Tag>
+                      )}
+                      {project.startDate && (
+                        <Text type="secondary" className={styles.dateText}>
+                          Начало:{" "}
+                          {new Date(project.startDate).toLocaleDateString(
+                            "ru-RU"
+                          )}
+                        </Text>
+                      )}
+                      {project.endDate && (
+                        <Text type="secondary" className={styles.dateText}>
+                          Окончание:{" "}
+                          {new Date(project.endDate).toLocaleDateString(
+                            "ru-RU"
+                          )}
+                        </Text>
+                      )}
                     </Space>
                   }
                 />
@@ -225,7 +293,7 @@ export const AdminProjectsPage = () => {
         <Form
           form={createForm}
           layout="vertical"
-          onFinish={() => console.log("create")}
+          onFinish={handleCreateProject}
           className={styles.form}
         >
           <Form.Item
@@ -315,7 +383,7 @@ export const AdminProjectsPage = () => {
         <Form
           form={editForm}
           layout="vertical"
-          onFinish={() => console.log("update")}
+          onFinish={handleUpdateProject}
           className={styles.form}
         >
           <Form.Item

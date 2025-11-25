@@ -10,11 +10,16 @@ import {
   List,
   Avatar,
   Space,
+  Spin,
 } from "antd";
 
 import styles from "./feedback-page.module.scss";
 
-import { useFeedbackMutations } from "@/shared/api/feedback-api-service";
+import { BaseUrl } from "@/shared/api/base-url";
+import {
+  useFeedbackMutations,
+  useFeedbackQuery,
+} from "@/shared/api/feedback-api-service";
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -22,39 +27,28 @@ const { TextArea } = Input;
 export const FeedbackPage = () => {
   const [form] = Form.useForm();
   const { createFeedback } = useFeedbackMutations();
+  const { feedback, isLoading } = useFeedbackQuery();
 
-  const feedbackList = [
-    {
-      id: "1",
-      user: "Иванов И.И.",
-      message:
-        "Отличная система управления! Очень удобно отслеживать рабочее время.",
-      rating: 5,
-      date: "2024-12-01",
-    },
-    {
-      id: "2",
-      user: "Петрова А.С.",
-      message: "Хотелось бы добавить больше настроек в личном кабинете.",
-      rating: 4,
-      date: "2024-11-28",
-    },
-    {
-      id: "3",
-      user: "Сидоров П.В.",
-      message:
-        "Календарь работает отлично, но хотелось бы больше типов событий.",
-      rating: 4,
-      date: "2024-11-25",
-    },
-  ];
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString("ru-RU", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  };
+
+  const lastTenFeedback = feedback
+    ? [...feedback]
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        )
+        .slice(0, 10)
+    : [];
 
   const onFinish = async (values: any) => {
-    // TODO: Заменить на реальный ID текущего пользователя из контекста/localStorage
-    const userId = 1;
-
     await createFeedback({
-      userId,
       rating: values.rating || 5,
       text: values.message,
     });
@@ -108,34 +102,48 @@ export const FeedbackPage = () => {
         </div>
 
         <div className={styles.reviewsSection}>
-          <Card title="Последние отзывы">
-            <List
-              dataSource={feedbackList}
-              renderItem={(item) => (
-                <List.Item className={styles.reviewItem}>
-                  <List.Item.Meta
-                    avatar={<Avatar icon={<UserOutlined />} />}
-                    title={
-                      <Space>
-                        <Text strong>{item.user}</Text>
-                        <Rate disabled defaultValue={item.rating} />
-                      </Space>
-                    }
-                    description={
-                      <div>
-                        <Text className={styles.reviewText}>
-                          {item.message}
-                        </Text>
-                        <br />
-                        <Text type="secondary" className={styles.reviewDate}>
-                          {item.date}
-                        </Text>
-                      </div>
-                    }
-                  />
-                </List.Item>
-              )}
-            />
+          <Card title="Последние отзывы" className={styles.reviewsCard}>
+            {isLoading ? (
+              <div className={styles.loadingContainer}>
+                <Spin />
+              </div>
+            ) : (
+              <List
+                dataSource={lastTenFeedback}
+                className={styles.reviewsList}
+                renderItem={(item) => (
+                  <List.Item className={styles.reviewItem}>
+                    <List.Item.Meta
+                      avatar={
+                        <Avatar
+                          src={
+                            item.user.photo
+                              ? `${BaseUrl.API}${item.user.photo}`
+                              : undefined
+                          }
+                          icon={!item.user.photo ? <UserOutlined /> : undefined}
+                        />
+                      }
+                      title={
+                        <Space>
+                          <Text strong>{item.user.name}</Text>
+                          <Rate disabled value={item.rating} />
+                        </Space>
+                      }
+                      description={
+                        <div>
+                          <Text className={styles.reviewText}>{item.text}</Text>
+                          <br />
+                          <Text type="secondary" className={styles.reviewDate}>
+                            {formatDate(item.createdAt)}
+                          </Text>
+                        </div>
+                      }
+                    />
+                  </List.Item>
+                )}
+              />
+            )}
           </Card>
         </div>
       </div>

@@ -1,10 +1,12 @@
-import { notification } from "antd";
 import { useSWRConfig } from "swr";
 import useSWRMutation from "swr/mutation";
 
 import { timeTrackingApiService } from "../time-tracking-api-service";
 import { TIME_TRACKING_NOTIFICATIONS } from "../time-tracking-notifications";
 import { TIME_TRACKING_KEYS } from "../time-tracking-url";
+
+import { getNotificationApi } from "@/shared/helpers/utils/notification-api";
+import { extractErrorMessage } from "@/shared/helpers/utils/notification-helper";
 
 import type {
   CreateTimeTrackingDto,
@@ -34,20 +36,30 @@ async function deleteTimeTrackingRequest(
 
 export const useTimeTrackingMutations = () => {
   const { mutate } = useSWRConfig();
+  const notificationApi = getNotificationApi();
 
   const { trigger: createTimeTracking } = useSWRMutation(
     TIME_TRACKING_KEYS.createTimeTracking,
     createTimeTrackingRequest,
     {
       onSuccess: () => {
-        notification.success({
+        notificationApi.success({
           message: TIME_TRACKING_NOTIFICATIONS.createTimeTrackingSuccess,
+          placement: "topLeft",
+          duration: 4.5,
         });
         mutate([TIME_TRACKING_KEYS.getTimeTracking]);
       },
-      onError: () => {
-        notification.error({
-          message: TIME_TRACKING_NOTIFICATIONS.createTimeTrackingError,
+      onError: (error: unknown) => {
+        const errorMessage = extractErrorMessage(
+          error,
+          TIME_TRACKING_NOTIFICATIONS.createTimeTrackingError
+        );
+        notificationApi.error({
+          message: errorMessage,
+          description: "Ошибка при создании записи времени",
+          placement: "topLeft",
+          duration: 4.5,
         });
       },
     }
@@ -58,14 +70,23 @@ export const useTimeTrackingMutations = () => {
     updateTimeTrackingRequest,
     {
       onSuccess: () => {
-        notification.success({
+        notificationApi.success({
           message: TIME_TRACKING_NOTIFICATIONS.updateTimeTrackingSuccess,
+          placement: "topLeft",
+          duration: 4.5,
         });
         mutate([TIME_TRACKING_KEYS.getTimeTracking]);
       },
-      onError: () => {
-        notification.error({
-          message: TIME_TRACKING_NOTIFICATIONS.updateTimeTrackingError,
+      onError: (error: unknown) => {
+        const errorMessage = extractErrorMessage(
+          error,
+          TIME_TRACKING_NOTIFICATIONS.updateTimeTrackingError
+        );
+        notificationApi.error({
+          message: errorMessage,
+          description: "Ошибка при обновлении записи времени",
+          placement: "topLeft",
+          duration: 4.5,
         });
       },
     }
@@ -76,14 +97,23 @@ export const useTimeTrackingMutations = () => {
     deleteTimeTrackingRequest,
     {
       onSuccess: () => {
-        notification.success({
+        notificationApi.success({
           message: TIME_TRACKING_NOTIFICATIONS.deleteTimeTrackingSuccess,
+          placement: "topLeft",
+          duration: 4.5,
         });
         mutate([TIME_TRACKING_KEYS.getTimeTracking]);
       },
-      onError: () => {
-        notification.error({
-          message: TIME_TRACKING_NOTIFICATIONS.deleteTimeTrackingError,
+      onError: (error: unknown) => {
+        const errorMessage = extractErrorMessage(
+          error,
+          TIME_TRACKING_NOTIFICATIONS.deleteTimeTrackingError
+        );
+        notificationApi.error({
+          message: errorMessage,
+          description: "Ошибка при удалении записи времени",
+          placement: "topLeft",
+          duration: 4.5,
         });
       },
     }

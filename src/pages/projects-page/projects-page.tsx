@@ -1,17 +1,15 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { ProjectOutlined } from "@ant-design/icons";
 import { Typography, Card, Row, Col, Progress, Tag, Empty, Spin } from "antd";
 
 import styles from "./projects-page.module.scss";
 
-// import { useProjectsQuery } from "$shared/api/project-api-service/hooks";
+import { useProjectsQuery } from "@/shared/api/projects-api-service/hooks";
+import { Loading } from "@/shared/components";
 
 const { Title, Text } = Typography;
 
 export const ProjectsPage = () => {
-  // const { projects, isLoading } = useProjectsQuery();
-  const projects: any[] = [];
-  const isLoading = false;
+  const { projects, isLoading } = useProjectsQuery();
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -60,17 +58,7 @@ export const ProjectsPage = () => {
   };
 
   if (isLoading) {
-    return (
-      <div>
-        <Title level={2}>Проектная деятельность</Title>
-        <div style={{ textAlign: "center", padding: "50px" }}>
-          <Spin size="large" />
-          <div style={{ marginTop: "16px" }}>
-            <Text type="secondary">Загрузка проектов...</Text>
-          </div>
-        </div>
-      </div>
-    );
+    return <Loading text="Загрузка проектов..." />;
   }
 
   return (
@@ -92,34 +80,44 @@ export const ProjectsPage = () => {
                   </Text>
                 </div>
 
-                <div className={styles.progressSection}>
-                  <Text type="secondary">Прогресс</Text>
-                  <Progress
-                    percent={getProgressFromDates(
-                      project.startDate,
-                      project.endDate
-                    )}
-                    size="small"
-                  />
-                </div>
+                {project.startDate && (
+                  <div className={styles.progressSection}>
+                    <Text type="secondary">Прогресс</Text>
+                    <Progress
+                      percent={getProgressFromDates(
+                        project.startDate,
+                        project.endDate
+                      )}
+                      size="small"
+                    />
+                  </div>
+                )}
 
-                <div className={styles.projectStatus}>
-                  <Tag color={getStatusColor(project.status)}>
-                    {getStatusText(project.status)}
-                  </Tag>
-                  <div className={styles.dateInfo}>
-                    <Text type="secondary" className={styles.dateText}>
-                      Начало:{" "}
-                      {new Date(project.startDate).toLocaleDateString("ru-RU")}
-                    </Text>
-                    {project.endDate && (
-                      <Text type="secondary" className={styles.dateText}>
-                        Окончание:{" "}
-                        {new Date(project.endDate).toLocaleDateString("ru-RU")}
-                      </Text>
+                {project.status && (
+                  <div className={styles.projectStatus}>
+                    <Tag color={getStatusColor(project.status)}>
+                      {getStatusText(project.status)}
+                    </Tag>
+                    {project.startDate && (
+                      <div className={styles.dateInfo}>
+                        <Text type="secondary" className={styles.dateText}>
+                          Начало:{" "}
+                          {new Date(project.startDate).toLocaleDateString(
+                            "ru-RU"
+                          )}
+                        </Text>
+                        {project.endDate && (
+                          <Text type="secondary" className={styles.dateText}>
+                            Окончание:{" "}
+                            {new Date(project.endDate).toLocaleDateString(
+                              "ru-RU"
+                            )}
+                          </Text>
+                        )}
+                      </div>
                     )}
                   </div>
-                </div>
+                )}
               </Card>
             </Col>
           ))}

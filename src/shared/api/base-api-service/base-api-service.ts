@@ -6,7 +6,7 @@ import { refreshTokenApiService } from "../refresh-token-api-service/refresh-tok
 import type { ErrorResponse } from "./base-api-types";
 import type { AxiosError, AxiosInstance, AxiosRequestConfig } from "axios";
 
-import { getAuthTokens } from "$shared/helpers/utils/get-auth-token";
+import { clearAuthTokens } from "$shared/helpers/utils/get-auth-token";
 
 export type CustomError = Error | AxiosError<ErrorResponse>;
 
@@ -31,21 +31,18 @@ export class BaseApiService {
   handleErrorApi(error: AxiosError<ErrorResponse>, method?: string) {
     if (axios.isAxiosError(error)) {
       const status = error.response?.status;
-      const errorResponse = error?.response?.data;
 
-      if (status === 401 && !getAuthTokens()) {
+      if (status === 401) {
+        // При ошибке 401 всегда перенаправляем на логин
+        clearAuthTokens();
         window.location.href = "/login";
+        return;
       }
 
       if (status === 403 && method === "GET") {
         window.location.href = "/no-access";
+        return;
       }
-
-      console.error({
-        title:
-          errorResponse?.data?.detail || errorResponse?.data?.title || "Error",
-        type: "error",
-      });
     }
   }
 
@@ -79,18 +76,7 @@ export class BaseApiService {
 
       return response.data;
     } catch (error) {
-      if (endpoint === "accounts/login") {
-        console.error({
-          title:
-            (error as AxiosError<ErrorResponse>)?.response?.data?.data
-              ?.detail ||
-            (error as AxiosError<ErrorResponse>)?.response?.data?.data?.title ||
-            "Error",
-          type: "error",
-        });
-      } else {
-        this.handleErrorApi(error as AxiosError<ErrorResponse>);
-      }
+      this.handleErrorApi(error as AxiosError<ErrorResponse>);
       throw error;
     }
   }
@@ -106,9 +92,17 @@ export class BaseApiService {
     }
   }
 
-  async put<TData>(endpoint: string, data?: unknown): Promise<TData> {
+  async put<TData>(
+    endpoint: string,
+    data?: unknown,
+    config?: AxiosRequestConfig
+  ): Promise<TData> {
     try {
-      const response = await this.axiosInstance.put<TData>(endpoint, data);
+      const response = await this.axiosInstance.put<TData>(
+        endpoint,
+        data,
+        config
+      );
 
       return response.data;
     } catch (error) {

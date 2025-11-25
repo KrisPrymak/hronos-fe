@@ -1,4 +1,5 @@
 import type { PageList } from "../types";
+import type { Role } from "../../types/role.enum";
 
 export type User = {
   id: string;
@@ -7,6 +8,7 @@ export type User = {
   departmentId: string;
   positionId: string;
   photo?: string;
+  role?: Role;
 };
 
 export type CreateUserDto = {
@@ -17,7 +19,9 @@ export type CreateUserDto = {
   file?: File;
 };
 
-export type UpdateUserDto = Partial<Omit<CreateUserDto, "file">>;
+export type UpdateUserDto = Partial<Omit<CreateUserDto, "file">> & {
+  file?: File;
+};
 
 export type UserPage = PageList & {
   users: User[];

@@ -1,3 +1,5 @@
+import type { PageList } from "../types";
+
 export type News = {
   id: number;
   title: string;
@@ -5,6 +7,10 @@ export type News = {
   createdAt: string;
   updatedAt: string;
   author: string;
+};
+
+export type NewsPage = PageList & {
+  news: News[];
 };
 
 export type CreateNewsDto = Pick<News, "title" | "content" | "author">;

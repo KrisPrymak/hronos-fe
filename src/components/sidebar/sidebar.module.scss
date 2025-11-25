@@ -54,6 +54,14 @@
   }
 
   &__menu {
+    // Скрываем стрелочку у подменю "Панель администратора"
+    :global {
+      // Скрываем стрелочку у всех открытых подменю (так как подменю всегда открыто)
+      .ant-menu-submenu-open > .ant-menu-submenu-title .ant-menu-submenu-arrow {
+        display: none !important;
+      }
+    }
+
     &-item {
       display: flex;
       align-items: center;
