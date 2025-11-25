@@ -18,7 +18,7 @@ const { Title, Text } = Typography;
 const ProfilePage = () => {
   const [form] = Form.useForm();
 
-  const onFinish = (values: any) => {
+  const onFinish = (_values: any) => {
     // Профиль обновлен
   };
 

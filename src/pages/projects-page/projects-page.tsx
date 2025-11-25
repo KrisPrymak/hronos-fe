@@ -1,5 +1,5 @@
 import { ProjectOutlined } from "@ant-design/icons";
-import { Typography, Card, Row, Col, Progress, Tag, Empty, Spin } from "antd";
+import { Typography, Card, Row, Col, Progress, Tag, Empty } from "antd";
 
 import styles from "./projects-page.module.scss";
 

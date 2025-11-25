@@ -43,9 +43,7 @@ export const AdminDepartmentsPage = () => {
   const [error, setError] = useState<string>("");
   const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
-  const [departmentToEdit, setDepartmentToEdit] = useState<Department | null>(
-    null
-  );
+  const [, setDepartmentToEdit] = useState<Department | null>(null);
   const [createForm] = Form.useForm();
   const [editForm] = Form.useForm();
 
@@ -119,11 +117,11 @@ export const AdminDepartmentsPage = () => {
   //   }
   // };
 
-  const handleDeleteClick = (department: Department) => {
+  const handleDeleteClick = (_department: Department) => {
     // Обработка удаления департамента
   };
 
-  const handleCreateDepartment = (values: Department) => {
+  const handleCreateDepartment = (_values: Department) => {
     // Обработка создания департамента
   };
 
