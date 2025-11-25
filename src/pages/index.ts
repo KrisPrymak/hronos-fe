@@ -9,3 +9,5 @@ export { FeedbackPage } from "./feedback-page/feedback-page";
 export { ProfilePage } from "./profile-page/profile-page";
 export { AdminPage } from "./admin-page/admin-page";
 export { NewsPage } from "./news-page/news-page";
+export { LoginPage } from "./login-page/login-page";
+export { RegisterPage } from "./register-page/register-page";

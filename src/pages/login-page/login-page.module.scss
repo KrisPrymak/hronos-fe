@@ -1,0 +1,47 @@
+@import "../../styles/variables.scss";
+
+.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: var(--background-light);
+  padding: 20px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-medium);
+
+  .title {
+    text-align: center;
+    margin-bottom: 32px !important;
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .form {
+    .submit-button {
+      margin-top: 8px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 16px;
+      color: var(--text-secondary);
+      font-size: 14px;
+
+      a {
+        color: var(--primary-color);
+        text-decoration: none;
+
+        &:hover {
+          color: var(--primary-hover);
+          text-decoration: underline;
+        }
+      }
+    }
+  }
+}

@@ -13,6 +13,8 @@ import { SIDEBAR_ITEMS } from "./sidebar/model";
 
 import styles from "./sidebar/sidebar.module.scss";
 
+import { clearAuthTokens } from "@/shared/helpers/utils/get-auth-token";
+
 interface SidebarProps {
   collapsed?: boolean;
   onCollapseChange?: (collapsed: boolean) => void;
@@ -42,9 +44,8 @@ export const Sidebar = ({
   };
 
   const handleLogout = () => {
-    // Здесь можно добавить логику выхода
-    console.log("Выход из системы");
-    // navigate("/login");
+    clearAuthTokens();
+    navigate("/login");
   };
 
   return (

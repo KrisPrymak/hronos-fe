@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 import { Layout } from "./components/layout";
+import { ProtectedRoute } from "./components/protected-route";
 import {
   HomePage,
   ReportsPage,
@@ -13,6 +14,8 @@ import {
   ProfilePage,
   AdminPage,
   NewsPage,
+  LoginPage,
+  RegisterPage,
 } from "./pages";
 import { AdminDepartmentsPage } from "./pages/admin-page/admin-departments-page";
 import { AdminProjectsPage } from "./pages/admin-page/admin-projects-page";
@@ -22,7 +25,17 @@ function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Layout />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+
+        <Route
+          path="/"
+          element={
+            <ProtectedRoute>
+              <Layout />
+            </ProtectedRoute>
+          }
+        >
           <Route index element={<HomePage />} />
           <Route path="reports" element={<ReportsPage />} />
           <Route path="employees" element={<EmployeesPage />} />

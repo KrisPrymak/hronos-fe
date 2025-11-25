@@ -2,16 +2,12 @@ import { BaseApiService } from "../base-api-service/base-api-service";
 
 import { USERS_URL } from "./users-url";
 
-import type {
-  User,
-  UserPage,
-  CreateUserDto,
-  UpdateUserDto,
-} from "./users-types";
+import type { User, CreateUserDto, UpdateUserDto } from "./users-types";
 
 class UsersApiService extends BaseApiService {
   async getUsers(params?: { page?: number; limit?: number }) {
-    return this.get<UserPage>(USERS_URL.users, params);
+    // TODO: Починить на беке приходит просто массив, а не постранично
+    return this.get<User[]>(USERS_URL.users, params);
   }
 
   async getUserById(id: string) {
