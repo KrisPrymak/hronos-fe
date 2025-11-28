@@ -6,6 +6,7 @@ import {
   ApartmentOutlined,
   ProjectOutlined,
   ArrowRightOutlined,
+  IdcardOutlined,
 } from "@ant-design/icons";
 import {
   Typography,
@@ -20,6 +21,7 @@ import styles from "./admin-page.module.scss";
 
 import { useDepartmentsQuery } from "@/shared/api/departments-api-service";
 import { useNewsQuery } from "@/shared/api/news-api-service";
+import { usePositionsQuery } from "@/shared/api/positions-api-service";
 import { useProjectsQuery } from "@/shared/api/projects-api-service";
 import { useUsersQuery } from "@/shared/api/users-api-service";
 import { Loading } from "@/shared/components";
@@ -33,12 +35,14 @@ export const AdminPage = () => {
   const { users, isLoading: isLoadingUsers } = useUsersQuery();
   const { departments, isLoading: isLoadingDepartments } =
     useDepartmentsQuery();
+  const { positions, isLoading: isLoadingPositions } = usePositionsQuery();
   const { projects, isLoading: isLoadingProjects } = useProjectsQuery();
   const { total: totalNews, isLoading: isLoadingNews } = useNewsQuery(1, 1);
 
   const systemStats = useMemo(() => {
     const totalUsers = users?.length || 0;
     const totalDepartments = departments?.length || 0;
+    const totalPositions = positions?.length || 0;
     const totalProjects = projects?.length || 0;
 
     return [
@@ -52,14 +56,20 @@ export const AdminPage = () => {
         value: totalDepartments,
         icon: <ApartmentOutlined />,
       },
+      {
+        title: "Должностей",
+        value: totalPositions,
+        icon: <IdcardOutlined />,
+      },
       { title: "Проектов", value: totalProjects, icon: <ProjectOutlined /> },
       { title: "Новостей", value: totalNews, icon: <SettingOutlined /> },
   ];
-  }, [users, departments, projects, totalNews]);
+  }, [users, departments, positions, projects, totalNews]);
 
   const isLoading =
     isLoadingUsers ||
     isLoadingDepartments ||
+    isLoadingPositions ||
     isLoadingProjects ||
     isLoadingNews;
 
@@ -96,6 +106,7 @@ export const AdminPage = () => {
             </Card>
           </Col>
           )}
+          {isSuperAdmin && (
           <Col xs={24} sm={12} md={8}>
             <Card
               hoverable
@@ -116,6 +127,29 @@ export const AdminPage = () => {
               </div>
             </Card>
           </Col>
+          )}
+          {isSuperAdmin && (
+          <Col xs={24} sm={12} md={8}>
+            <Card
+              hoverable
+              className={styles.actionCard}
+              onClick={() => navigate("/admin/positions")}
+            >
+              <div className={styles.actionContent}>
+                <IdcardOutlined className={styles.actionIcon} />
+                <div>
+                  <Title level={4} className={styles.actionTitle}>
+                    Управление должностями
+                  </Title>
+                  <Text type="secondary">
+                    Создание, редактирование и удаление должностей
+                  </Text>
+                </div>
+                <ArrowRightOutlined className={styles.arrowIcon} />
+              </div>
+            </Card>
+          </Col>
+          )}
           {isSuperAdmin && (
           <Col xs={24} sm={12} md={8}>
             <Card

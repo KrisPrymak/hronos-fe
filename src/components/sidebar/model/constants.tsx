@@ -3,6 +3,7 @@ import {
   BarChartOutlined,
   TeamOutlined,
   ApartmentOutlined,
+  IdcardOutlined,
   ClockCircleOutlined,
   ProjectOutlined,
   CalendarOutlined,
@@ -30,6 +31,12 @@ export const SIDEBAR_ITEMS: MenuItem[] = [
     label: "Департаменты",
     key: "/departments",
     icon: <ApartmentOutlined />,
+  },
+  {
+    id: 12,
+    label: "Должности",
+    key: "/positions",
+    icon: <IdcardOutlined />,
   },
   {
     id: 5,
@@ -94,6 +101,13 @@ export const SIDEBAR_ITEMS: MenuItem[] = [
         label: "Управление департаментами",
         key: "/admin/departments",
         icon: <ApartmentOutlined />,
+        requiredRole: Role.SUPER_ADMIN,
+      },
+      {
+        id: 105,
+        label: "Управление должностями",
+        key: "/admin/positions",
+        icon: <IdcardOutlined />,
         requiredRole: Role.SUPER_ADMIN,
       },
       {

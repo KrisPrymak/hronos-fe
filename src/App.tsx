@@ -11,6 +11,7 @@ import {
   ReportsPage,
   EmployeesPage,
   DepartmentsPage,
+  PositionsPage,
   WorkTimePage,
   ProjectsPage,
   CalendarPage,
@@ -25,6 +26,7 @@ import {
 } from "./pages";
 import { AdminDepartmentsPage } from "./pages/admin-page/admin-departments-page";
 import { AdminNewsPage } from "./pages/admin-page/admin-news-page";
+import { AdminPositionsPage } from "./pages/admin-page/admin-positions-page";
 import { AdminProjectsPage } from "./pages/admin-page/admin-projects-page";
 import { AdminUsersPage } from "./pages/admin-page/admin-users-page";
 import { setNotificationApi } from "./shared/helpers/utils/notification-api";
@@ -57,6 +59,7 @@ function AppContent() {
           <Route index element={<HomePage />} />
           <Route path="employees" element={<EmployeesPage />} />
           <Route path="departments" element={<DepartmentsPage />} />
+          <Route path="positions" element={<PositionsPage />} />
           <Route path="my-work-time" element={<WorkTimePage />} />
           <Route path="projects" element={<ProjectsPage />} />
           <Route path="calendar" element={<CalendarPage />} />
@@ -99,6 +102,14 @@ function AppContent() {
           />
 
           {/* Доступно только SUPER_ADMIN */}
+          <Route
+            path="admin/positions"
+            element={
+              <RoleProtectedRoute requiredRole={Role.SUPER_ADMIN}>
+                <AdminPositionsPage />
+              </RoleProtectedRoute>
+            }
+          />
           <Route
             path="admin/users"
             element={

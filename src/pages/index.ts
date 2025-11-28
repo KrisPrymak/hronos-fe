@@ -2,6 +2,7 @@ export { HomePage } from "./home-page/home-page";
 export { ReportsPage } from "./reports-page/reports-page";
 export { EmployeesPage } from "./employees-page/employees-page";
 export { DepartmentsPage } from "./departments-page/departments-page";
+export { PositionsPage } from "./positions-page/positions-page";
 export { WorkTimePage } from "./work-time-page/work-time-page";
 export { ProjectsPage } from "./projects-page/projects-page";
 export { CalendarPage } from "./calendar-page/calendar-page";
