@@ -59,17 +59,19 @@ export const WorkTimePage = () => {
     const stats = timeTracking.reduce(
       (acc, record) => {
         const recordDate = dayjs(record.date);
+        // Конвертируем в число, чтобы избежать конкатенации строк
+        const hours = Number(record.hours) || 0;
 
         if (recordDate.isSame(today, "day")) {
-          acc.today += record.hours;
+          acc.today += hours;
         }
         if (recordDate.isAfter(weekStart)) {
-          acc.thisWeek += record.hours;
+          acc.thisWeek += hours;
         }
         if (recordDate.isAfter(monthStart)) {
-          acc.thisMonth += record.hours;
+          acc.thisMonth += hours;
         }
-        acc.total += record.hours;
+        acc.total += hours;
 
         return acc;
       },
@@ -147,7 +149,11 @@ export const WorkTimePage = () => {
       title: "Часы",
       dataIndex: "hours",
       key: "hours",
-      render: (hours: number) => `${hours} ч`,
+      render: (hours: number) => {
+        // Конвертируем в число и отображаем без десятичных, если целое
+        const numHours = Number(hours) || 0;
+        return `${Number.isInteger(numHours) ? numHours : numHours.toFixed(1)} ч`;
+      },
       responsive: ["xs", "sm", "md", "lg", "xl"],
     },
     {
@@ -207,7 +213,8 @@ export const WorkTimePage = () => {
           <Card>
             <Statistic
               title="Сегодня"
-              value={statistics.today}
+              value={Math.round(statistics.today)}
+              precision={0}
               suffix="ч"
               prefix={<ClockCircleOutlined />}
             />
@@ -217,7 +224,8 @@ export const WorkTimePage = () => {
           <Card>
             <Statistic
               title="На этой неделе"
-              value={statistics.thisWeek}
+              value={Math.round(statistics.thisWeek)}
+              precision={0}
               suffix="ч"
               prefix={<ClockCircleOutlined />}
             />
@@ -227,7 +235,8 @@ export const WorkTimePage = () => {
           <Card>
             <Statistic
               title="В этом месяце"
-              value={statistics.thisMonth}
+              value={Math.round(statistics.thisMonth)}
+              precision={0}
               suffix="ч"
               prefix={<ClockCircleOutlined />}
             />
@@ -237,7 +246,8 @@ export const WorkTimePage = () => {
           <Card>
             <Statistic
               title="Всего"
-              value={statistics.total}
+              value={Math.round(statistics.total)}
+              precision={0}
               suffix="ч"
               prefix={<ClockCircleOutlined />}
             />
