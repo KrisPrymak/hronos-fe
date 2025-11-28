@@ -16,7 +16,6 @@ import type { MenuItem } from "./types";
 
 import { Role } from "@/shared/types/role.enum";
 
-
 export const SIDEBAR_ITEMS: MenuItem[] = [
   // Доступно всем пользователям (USER, ADMIN, SUPER_ADMIN)
   { id: 1, label: "Главное меню", key: "/", icon: <HomeOutlined /> },
@@ -89,13 +88,13 @@ export const SIDEBAR_ITEMS: MenuItem[] = [
         key: "/admin/users",
         icon: <UserOutlined />,
         requiredRole: Role.SUPER_ADMIN,
-  },
-  {
+      },
+      {
         id: 102,
         label: "Управление департаментами",
         key: "/admin/departments",
         icon: <ApartmentOutlined />,
-        requiredRole: Role.ADMIN,
+        requiredRole: Role.SUPER_ADMIN,
       },
       {
         id: 103,
@@ -108,7 +107,7 @@ export const SIDEBAR_ITEMS: MenuItem[] = [
         id: 104,
         label: "Управление новостями",
         key: "/admin/news",
-    icon: <NotificationOutlined />,
+        icon: <NotificationOutlined />,
         requiredRole: Role.ADMIN,
       },
     ],

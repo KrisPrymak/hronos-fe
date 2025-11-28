@@ -66,7 +66,7 @@ export const CalendarPage = () => {
 
   const upcomingHolidays = useMemo(() => {
     if (!holidays) return [];
-    
+
     const today = dayjs();
     return holidays
       .filter((holiday) => {
@@ -126,8 +126,8 @@ export const CalendarPage = () => {
 
       <div className={styles.calendarContainer}>
         <div className={styles.calendarSection}>
-          <Calendar 
-            dateCellRender={dateCellRender} 
+          <Calendar
+            dateCellRender={dateCellRender}
             onPanelChange={handlePanelChange}
           />
         </div>

@@ -84,7 +84,7 @@ function AppContent() {
           <Route
             path="admin/departments"
             element={
-              <RoleProtectedRoute requiredRole={Role.ADMIN}>
+              <RoleProtectedRoute requiredRole={Role.SUPER_ADMIN}>
                 <AdminDepartmentsPage />
               </RoleProtectedRoute>
             }
