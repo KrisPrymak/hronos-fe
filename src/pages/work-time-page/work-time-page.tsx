@@ -131,7 +131,7 @@ export const WorkTimePage = () => {
       sorter: (a: TimeTracking, b: TimeTracking) =>
         dayjs(a.date).unix() - dayjs(b.date).unix(),
       defaultSortOrder: "descend" as const,
-      responsive: ["xs", "sm", "md", "lg", "xl"] as const,
+      responsive: ["xs", "sm", "md", "lg", "xl"],
     },
     {
       title: "Проект",
@@ -141,14 +141,14 @@ export const WorkTimePage = () => {
         const project = projects?.find((p) => p.id === projectId);
         return project?.name || `Проект #${projectId}`;
       },
-      responsive: ["sm", "md", "lg", "xl"] as const,
+      responsive: ["sm", "md", "lg", "xl"],
     },
     {
       title: "Часы",
       dataIndex: "hours",
       key: "hours",
       render: (hours: number) => `${hours} ч`,
-      responsive: ["xs", "sm", "md", "lg", "xl"] as const,
+      responsive: ["xs", "sm", "md", "lg", "xl"],
     },
     {
       title: "Действия",
@@ -172,7 +172,7 @@ export const WorkTimePage = () => {
           </Popconfirm>
         </div>
       ),
-      responsive: ["xs", "sm", "md", "lg", "xl"] as const,
+      responsive: ["xs", "sm", "md", "lg", "xl"],
     },
   ];
 

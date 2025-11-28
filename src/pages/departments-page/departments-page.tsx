@@ -19,14 +19,14 @@ export const DepartmentsPage = () => {
           {text}
         </Space>
       ),
-      responsive: ["xs", "sm", "md", "lg", "xl"] as const,
+      responsive: ["xs", "sm", "md", "lg", "xl"],
     },
     {
       title: "Описание",
       dataIndex: "description",
       key: "description",
       render: (description: string) => description || "—",
-      responsive: ["sm", "md", "lg", "xl"] as const,
+      responsive: ["sm", "md", "lg", "xl"],
     },
   ];
 
