@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import { UserOutlined, MailOutlined } from "@ant-design/icons";
+import { UserOutlined, MailOutlined, LockOutlined } from "@ant-design/icons";
 import { Typography, Card, Form, Input, Button, Select } from "antd";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -32,6 +32,7 @@ export const RegisterPage = () => {
   const onFinish = async (values: {
     name: string;
     email: string;
+    password: string;
     departmentId: number;
     positionId: number;
   }) => {
@@ -39,6 +40,7 @@ export const RegisterPage = () => {
       await register({
         name: values.name,
         email: values.email,
+        password: values.password,
         departmentId: Number(values.departmentId),
         positionId: String(values.positionId),
       });
@@ -90,6 +92,46 @@ export const RegisterPage = () => {
               placeholder="ivan@example.com"
               size="large"
               autoComplete="email"
+            />
+          </Form.Item>
+
+          <Form.Item
+            label="Пароль"
+            name="password"
+            rules={[
+              { required: true, message: "Введите пароль" },
+              { min: 6, message: "Пароль должен содержать минимум 6 символов" },
+            ]}
+          >
+            <Input.Password
+              prefix={<LockOutlined />}
+              placeholder="Минимум 6 символов"
+              size="large"
+              autoComplete="new-password"
+            />
+          </Form.Item>
+
+          <Form.Item
+            label="Подтверждение пароля"
+            name="confirmPassword"
+            dependencies={["password"]}
+            rules={[
+              { required: true, message: "Подтвердите пароль" },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  if (!value || getFieldValue("password") === value) {
+                    return Promise.resolve();
+                  }
+                  return Promise.reject(new Error("Пароли не совпадают"));
+                },
+              }),
+            ]}
+          >
+            <Input.Password
+              prefix={<LockOutlined />}
+              placeholder="Повторите пароль"
+              size="large"
+              autoComplete="new-password"
             />
           </Form.Item>
 

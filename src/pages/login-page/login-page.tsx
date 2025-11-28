@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import { UserOutlined } from "@ant-design/icons";
+import { UserOutlined, LockOutlined } from "@ant-design/icons";
 import { Typography, Card, Form, Input, Button } from "antd";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -23,7 +23,7 @@ export const LoginPage = () => {
     }
   }, [navigate]);
 
-  const onFinish = async (values: { email: string }) => {
+  const onFinish = async (values: { email: string; password: string }) => {
     try {
       await login(values);
     } catch {
@@ -51,6 +51,23 @@ export const LoginPage = () => {
               prefix={<UserOutlined />}
               placeholder="ivan@example.com"
               size="large"
+              autoComplete="email"
+            />
+          </Form.Item>
+
+          <Form.Item
+            label="Пароль"
+            name="password"
+            rules={[
+              { required: true, message: "Введите пароль" },
+              { min: 6, message: "Пароль должен содержать минимум 6 символов" },
+            ]}
+          >
+            <Input.Password
+              prefix={<LockOutlined />}
+              placeholder="Введите пароль"
+              size="large"
+              autoComplete="current-password"
             />
           </Form.Item>
 

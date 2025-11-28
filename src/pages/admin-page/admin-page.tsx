@@ -58,7 +58,7 @@ export const AdminPage = () => {
       },
       { title: "Проектов", value: totalProjects, icon: <ProjectOutlined /> },
       { title: "Новостей", value: totalNews, icon: <SettingOutlined /> },
-    ];
+  ];
   }, [users, departments, projects, totalNews]);
 
   const isLoading =
@@ -167,26 +167,26 @@ export const AdminPage = () => {
       <Card title="Быстрые действия" className={styles.quickActions}>
         <Row gutter={[16, 16]}>
           {isSuperAdmin && (
-            <Col xs={24} sm={12} md={8}>
-              <Card
-                hoverable
-                className={styles.actionCard}
-                onClick={() => navigate("/admin/users")}
-              >
-                <div className={styles.actionContent}>
-                  <UserOutlined className={styles.actionIcon} />
-                  <div>
-                    <Title level={4} className={styles.actionTitle}>
-                      Управление пользователями
-                    </Title>
-                    <Text type="secondary">
-                      Создание, редактирование и удаление пользователей
-                    </Text>
-                  </div>
-                  <ArrowRightOutlined className={styles.arrowIcon} />
+          <Col xs={24} sm={12} md={8}>
+            <Card
+              hoverable
+              className={styles.actionCard}
+              onClick={() => navigate("/admin/users")}
+            >
+              <div className={styles.actionContent}>
+                <UserOutlined className={styles.actionIcon} />
+                <div>
+                  <Title level={4} className={styles.actionTitle}>
+                    Управление пользователями
+                  </Title>
+                  <Text type="secondary">
+                    Создание, редактирование и удаление пользователей
+                  </Text>
                 </div>
-              </Card>
-            </Col>
+                <ArrowRightOutlined className={styles.arrowIcon} />
+              </div>
+            </Card>
+          </Col>
           )}
           <Col xs={24} sm={12} md={8}>
             <Card
@@ -209,20 +209,20 @@ export const AdminPage = () => {
             </Card>
           </Col>
           {isSuperAdmin && (
-            <Col xs={24} sm={12} md={8}>
-              <Card
-                hoverable
-                className={styles.actionCard}
-                onClick={() => navigate("/admin/projects")}
-              >
-                <div className={styles.actionContent}>
-                  <ProjectOutlined className={styles.actionIcon} />
-                  <div>
-                    <Title level={4} className={styles.actionTitle}>
-                      Управление проектами
-                    </Title>
-                    <Text type="secondary">
-                      Создание, редактирование и удаление проектов
+          <Col xs={24} sm={12} md={8}>
+            <Card
+              hoverable
+              className={styles.actionCard}
+              onClick={() => navigate("/admin/projects")}
+            >
+              <div className={styles.actionContent}>
+                <ProjectOutlined className={styles.actionIcon} />
+                <div>
+                  <Title level={4} className={styles.actionTitle}>
+                    Управление проектами
+                  </Title>
+                  <Text type="secondary">
+                    Создание, редактирование и удаление проектов
                     </Text>
                   </div>
                   <ArrowRightOutlined className={styles.arrowIcon} />

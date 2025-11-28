@@ -76,7 +76,7 @@ export class BaseApiService {
 
       return response.data;
     } catch (error) {
-      this.handleErrorApi(error as AxiosError<ErrorResponse>);
+        this.handleErrorApi(error as AxiosError<ErrorResponse>);
       throw error;
     }
   }

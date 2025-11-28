@@ -108,12 +108,12 @@ export const FeedbackPage = () => {
                 <Spin />
               </div>
             ) : (
-              <List
+            <List
                 dataSource={lastTenFeedback}
                 className={styles.reviewsList}
-                renderItem={(item) => (
-                  <List.Item className={styles.reviewItem}>
-                    <List.Item.Meta
+              renderItem={(item) => (
+                <List.Item className={styles.reviewItem}>
+                  <List.Item.Meta
                       avatar={
                         <Avatar
                           src={
@@ -124,25 +124,25 @@ export const FeedbackPage = () => {
                           icon={!item.user.photo ? <UserOutlined /> : undefined}
                         />
                       }
-                      title={
-                        <Space>
+                    title={
+                      <Space>
                           <Text strong>{item.user.name}</Text>
                           <Rate disabled value={item.rating} />
-                        </Space>
-                      }
-                      description={
-                        <div>
+                      </Space>
+                    }
+                    description={
+                      <div>
                           <Text className={styles.reviewText}>{item.text}</Text>
-                          <br />
-                          <Text type="secondary" className={styles.reviewDate}>
+                        <br />
+                        <Text type="secondary" className={styles.reviewDate}>
                             {formatDate(item.createdAt)}
-                          </Text>
-                        </div>
-                      }
-                    />
-                  </List.Item>
-                )}
-              />
+                        </Text>
+                      </div>
+                    }
+                  />
+                </List.Item>
+              )}
+            />
             )}
           </Card>
         </div>

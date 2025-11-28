@@ -81,38 +81,38 @@ export const ProjectsPage = () => {
                 </div>
 
                 {project.startDate && (
-                  <div className={styles.progressSection}>
-                    <Text type="secondary">Прогресс</Text>
-                    <Progress
-                      percent={getProgressFromDates(
-                        project.startDate,
-                        project.endDate
-                      )}
-                      size="small"
-                    />
-                  </div>
+                <div className={styles.progressSection}>
+                  <Text type="secondary">Прогресс</Text>
+                  <Progress
+                    percent={getProgressFromDates(
+                      project.startDate,
+                      project.endDate
+                    )}
+                    size="small"
+                  />
+                </div>
                 )}
 
                 {project.status && (
-                  <div className={styles.projectStatus}>
-                    <Tag color={getStatusColor(project.status)}>
-                      {getStatusText(project.status)}
-                    </Tag>
+                <div className={styles.projectStatus}>
+                  <Tag color={getStatusColor(project.status)}>
+                    {getStatusText(project.status)}
+                  </Tag>
                     {project.startDate && (
-                      <div className={styles.dateInfo}>
-                        <Text type="secondary" className={styles.dateText}>
-                          Начало:{" "}
+                  <div className={styles.dateInfo}>
+                    <Text type="secondary" className={styles.dateText}>
+                      Начало:{" "}
                           {new Date(project.startDate).toLocaleDateString(
                             "ru-RU"
                           )}
-                        </Text>
-                        {project.endDate && (
-                          <Text type="secondary" className={styles.dateText}>
-                            Окончание:{" "}
+                    </Text>
+                    {project.endDate && (
+                      <Text type="secondary" className={styles.dateText}>
+                        Окончание:{" "}
                             {new Date(project.endDate).toLocaleDateString(
                               "ru-RU"
                             )}
-                          </Text>
+                      </Text>
                         )}
                       </div>
                     )}

@@ -45,6 +45,7 @@ const { Option } = Select;
 type UserFormValues = {
   name: string;
   email: string;
+  password: string;
   departmentId: string;
   positionId: string;
 };
@@ -94,6 +95,7 @@ export const AdminUsersPage = () => {
       const createData: CreateUserDto = {
         name: values.name,
         email: values.email,
+        password: values.password,
         departmentId: values.departmentId,
         positionId: values.positionId,
         file: fileList.length > 0 ? fileList[0] : undefined,
@@ -336,6 +338,17 @@ export const AdminUsersPage = () => {
             ]}
           >
             <Input placeholder="example@email.com" />
+          </Form.Item>
+
+          <Form.Item
+            label="Пароль"
+            name="password"
+            rules={[
+              { required: true, message: "Введите пароль" },
+              { min: 6, message: "Пароль должен содержать минимум 6 символов" },
+            ]}
+          >
+            <Input.Password placeholder="Минимум 6 символов" />
           </Form.Item>
 
           <Form.Item

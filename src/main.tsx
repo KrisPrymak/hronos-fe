@@ -11,7 +11,7 @@ import App from "./App.tsx";
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ConfigProvider locale={ruRU}>
-      <App />
+    <App />
     </ConfigProvider>
   </StrictMode>
 );

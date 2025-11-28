@@ -14,6 +14,7 @@ export type User = {
 export type CreateUserDto = {
   name: string;
   email: string;
+  password: string;
   departmentId: string;
   positionId: string;
   file?: File;
