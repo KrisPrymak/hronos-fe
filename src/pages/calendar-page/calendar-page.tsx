@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-import { Typography, Calendar, Badge, Card, List, Spin } from "antd";
+import { Typography, Calendar, Badge, Card, List, Spin, Alert } from "antd";
 import dayjs from "dayjs";
 import "dayjs/locale/ru";
 
@@ -17,7 +17,7 @@ const { Title } = Typography;
 
 export const CalendarPage = () => {
   const [selectedYear, setSelectedYear] = useState(dayjs().year());
-  const { holidays, isLoading } = useHolidaysQuery(selectedYear);
+  const { holidays, isLoading, error } = useHolidaysQuery(selectedYear);
 
   const holidayMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -102,6 +102,27 @@ export const CalendarPage = () => {
   return (
     <div>
       <Title level={2}>Производственный календарь</Title>
+
+      {error && (
+        <Alert
+          message="Внимание"
+          description="Не удалось загрузить данные о праздниках из внешнего API. Отображаются базовые российские праздники."
+          type="warning"
+          showIcon
+          closable
+          style={{ marginBottom: 16 }}
+        />
+      )}
+
+      {!holidays || holidays.length === 0 ? (
+        <Alert
+          message="Данные недоступны"
+          description="Не удалось загрузить информацию о праздниках. Пожалуйста, попробуйте позже."
+          type="info"
+          showIcon
+          style={{ marginBottom: 16 }}
+        />
+      ) : null}
 
       <div className={styles.calendarContainer}>
         <div className={styles.calendarSection}>
