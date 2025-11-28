@@ -1,31 +1,44 @@
-import { Typography, Calendar, Badge, Card, List } from "antd";
+import { useMemo, useState } from "react";
+
+import { Typography, Calendar, Badge, Card, List, Spin } from "antd";
+import dayjs from "dayjs";
+import "dayjs/locale/ru";
 
 import styles from "./calendar-page.module.scss";
 
 import type { CalendarProps } from "antd";
 import type { Dayjs } from "dayjs";
 
+import { useHolidaysQuery } from "@/shared/api/holidays-api-service";
+
+dayjs.locale("ru");
+
 const { Title } = Typography;
 
 export const CalendarPage = () => {
+  const [selectedYear, setSelectedYear] = useState(dayjs().year());
+  const { holidays, isLoading } = useHolidaysQuery(selectedYear);
+
+  const holidayMap = useMemo(() => {
+    const map = new Map<string, string>();
+    holidays?.forEach((holiday) => {
+      map.set(holiday.date, holiday.localName);
+    });
+    return map;
+  }, [holidays]);
+
   const getListData = (value: Dayjs) => {
-    let listData;
-    switch (value.date()) {
-      case 8:
-        listData = [
-          { type: "warning", content: "Планерка" },
-          { type: "success", content: "Завершение проекта" },
-        ];
-        break;
-      case 10:
-        listData = [{ type: "warning", content: "Встреча с клиентом" }];
-        break;
-      case 15:
-        listData = [{ type: "error", content: "Дедлайн проекта" }];
-        break;
-      default:
+    const dateStr = value.format("YYYY-MM-DD");
+    const listData = [];
+
+    if (holidayMap.has(dateStr)) {
+      listData.push({
+        type: "error",
+        content: holidayMap.get(dateStr)!,
+      });
     }
-    return listData || [];
+
+    return listData;
   };
 
   const dateCellRender: CalendarProps<Dayjs>["dateCellRender"] = (value) => {
@@ -51,11 +64,40 @@ export const CalendarPage = () => {
     );
   };
 
-  const upcomingEvents = [
-    { date: "2024-12-08", event: "Планерка команды", type: "meeting" },
-    { date: "2024-12-10", event: "Встреча с клиентом", type: "client" },
-    { date: "2024-12-15", event: "Дедлайн проекта", type: "deadline" },
-  ];
+  const upcomingHolidays = useMemo(() => {
+    if (!holidays) return [];
+    
+    const today = dayjs();
+    return holidays
+      .filter((holiday) => {
+        const holidayDate = dayjs(holiday.date);
+        return holidayDate.isAfter(today) || holidayDate.isSame(today, "day");
+      })
+      .slice(0, 5)
+      .map((holiday) => ({
+        date: holiday.date,
+        event: holiday.localName,
+        name: holiday.name,
+      }));
+  }, [holidays]);
+
+  const handlePanelChange = (value: Dayjs) => {
+    const year = value.year();
+    if (year !== selectedYear) {
+      setSelectedYear(year);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div>
+        <Title level={2}>Производственный календарь</Title>
+        <div style={{ textAlign: "center", padding: "50px" }}>
+          <Spin size="large" tip="Загрузка праздников..." />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -63,17 +105,23 @@ export const CalendarPage = () => {
 
       <div className={styles.calendarContainer}>
         <div className={styles.calendarSection}>
-          <Calendar dateCellRender={dateCellRender} />
+          <Calendar 
+            dateCellRender={dateCellRender} 
+            onPanelChange={handlePanelChange}
+          />
         </div>
 
-        <Card title="Ближайшие события" className={styles.eventsCard}>
+        <Card title="Ближайшие праздники" className={styles.eventsCard}>
           <List
-            dataSource={upcomingEvents}
+            dataSource={upcomingHolidays}
+            locale={{ emptyText: "Нет ближайших праздников" }}
             renderItem={(item) => (
               <List.Item>
                 <div>
                   <div className={styles.eventTitle}>{item.event}</div>
-                  <div className={styles.eventDate}>{item.date}</div>
+                  <div className={styles.eventDate}>
+                    {dayjs(item.date).format("DD MMMM YYYY")}
+                  </div>
                 </div>
               </List.Item>
             )}
