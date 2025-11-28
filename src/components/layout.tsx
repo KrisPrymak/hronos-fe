@@ -8,6 +8,8 @@ import { Sidebar } from "./sidebar";
 
 import { Loading } from "$shared/components";
 
+import styles from "./layout.module.scss";
+
 export const Layout = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -15,7 +17,8 @@ export const Layout = () => {
 
   useEffect(() => {
     const checkIfMobile = () => {
-      setIsMobile(window.innerWidth < 768);
+      // Планшеты и мобильные устройства используют burger menu
+      setIsMobile(window.innerWidth < 992);
     };
 
     checkIfMobile();
@@ -26,8 +29,15 @@ export const Layout = () => {
 
   const sidebarWidth = sidebarCollapsed ? 80 : 280;
 
+  const handleMenuClick = () => {
+    // Закрываем мобильное меню после клика на пункт
+    if (isMobile) {
+      setMobileMenuOpen(false);
+    }
+  };
+
   return (
-    <div style={{ display: "flex", minHeight: "100vh" }}>
+    <div className={styles.layout}>
       {!isMobile && (
         <Sidebar
           collapsed={sidebarCollapsed}
@@ -41,37 +51,39 @@ export const Layout = () => {
             type="primary"
             icon={<MenuOutlined />}
             onClick={() => setMobileMenuOpen(true)}
-            style={{
-              position: "fixed",
-              top: 16,
-              left: 16,
-              zIndex: 1000,
-            }}
-          />
+            className={styles.burgerButton}
+          >
+            <span>Меню</span>
+          </Button>
           <Drawer
             placement="left"
             onClose={() => setMobileMenuOpen(false)}
             open={mobileMenuOpen}
             width={280}
-            styles={{ body: { padding: 0 } }}
+            styles={{ 
+              body: { 
+                padding: 0, 
+                background: "#fff",
+                height: "100vh",
+                overflow: "auto"
+              } 
+            }}
           >
-            <Sidebar
-              collapsed={false}
-              onCollapseChange={() => setMobileMenuOpen(false)}
-            />
+            <div onClick={handleMenuClick}>
+              <Sidebar
+                collapsed={false}
+                onCollapseChange={() => {}}
+              />
+            </div>
           </Drawer>
         </>
       )}
 
       <main
+        className={styles.mainContent}
         style={{
-          flex: 1,
           marginLeft: isMobile ? 0 : `${sidebarWidth}px`,
           padding: isMobile ? "72px 16px 16px" : "24px",
-          transition: "margin-left 0.3s ease",
-          width: "100%",
-          maxWidth: "100vw",
-          overflow: "hidden",
         }}
       >
         <Suspense fallback={<Loading />}>

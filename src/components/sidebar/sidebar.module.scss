@@ -15,6 +15,22 @@
 
   &--collapsed {
     width: 80px;
+
+    .sidebar__header-title {
+      display: none;
+    }
+
+    .sidebar__menu-label {
+      display: none;
+    }
+
+    .sidebar__footer-user-info {
+      display: none;
+    }
+
+    .sidebar__logout span {
+      display: none;
+    }
   }
 
   &__header {
@@ -174,14 +190,38 @@
   }
 }
 
-// Responsive
-@media (max-width: 768px) {
+// В Drawer сайдбар должен быть полностью видимым
+:global(.ant-drawer-body) {
   .sidebar {
-    transform: translateX(-100%);
-    transition: transform 0.3s ease;
+    position: static !important;
+    width: 100% !important;
+    height: 100% !important;
+    border-right: none !important;
+    z-index: auto !important;
 
-    &--open {
-      transform: translateX(0);
+    &--collapsed {
+      width: 100% !important;
+
+      .sidebar__header-title,
+      .sidebar__menu-label,
+      .sidebar__footer-user-info {
+        display: block !important;
+      }
+
+      .sidebar__logout span {
+        display: inline !important;
+      }
     }
+
+    .sidebar__toggle {
+      display: none; // Скрываем кнопку collapse в Drawer
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 991px) {
+  .sidebar {
+    display: none; // Скрываем фиксированный sidebar на планшетах и мобильных
   }
 }
