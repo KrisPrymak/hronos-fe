@@ -304,18 +304,27 @@ export const WorkTimePage = () => {
               { required: true, message: "Введите количество часов" },
               {
                 type: "number",
-                min: 0.5,
-                max: 24,
-                message: "От 0.5 до 24 часов",
+                min: 1,
+                max: 23,
+                message: "От 1 до 23 часов",
+              },
+              {
+                validator: (_, value) => {
+                  if (value && !Number.isInteger(value)) {
+                    return Promise.reject(new Error("Только целые числа"));
+                  }
+                  return Promise.resolve();
+                },
               },
             ]}
           >
             <InputNumber
               style={{ width: "100%" }}
-              min={0.5}
-              max={24}
-              step={0.5}
+              min={1}
+              max={23}
+              step={1}
               placeholder="8"
+              precision={0}
             />
           </Form.Item>
 
@@ -363,18 +372,27 @@ export const WorkTimePage = () => {
               { required: true, message: "Введите количество часов" },
               {
                 type: "number",
-                min: 0.5,
-                max: 24,
-                message: "От 0.5 до 24 часов",
+                min: 1,
+                max: 23,
+                message: "От 1 до 23 часов",
+              },
+              {
+                validator: (_, value) => {
+                  if (value && !Number.isInteger(value)) {
+                    return Promise.reject(new Error("Только целые числа"));
+                  }
+                  return Promise.resolve();
+                },
               },
             ]}
           >
             <InputNumber
               style={{ width: "100%" }}
-              min={0.5}
-              max={24}
-              step={0.5}
+              min={1}
+              max={23}
+              step={1}
               placeholder="8"
+              precision={0}
             />
           </Form.Item>
 
