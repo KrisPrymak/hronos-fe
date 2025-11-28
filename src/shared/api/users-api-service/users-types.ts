@@ -17,6 +17,7 @@ export type CreateUserDto = {
   password: string;
   departmentId: string;
   positionId: string;
+  role?: Role;
   file?: File;
 };
 

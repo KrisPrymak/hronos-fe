@@ -6,7 +6,6 @@ import {
   DeleteOutlined,
   PlusOutlined,
   ArrowLeftOutlined,
-  UploadOutlined,
 } from "@ant-design/icons";
 import {
   Typography,
@@ -72,7 +71,6 @@ export const AdminUsersPage = () => {
   const [userToEdit, setUserToEdit] = useState<User | null>(null);
   const [createForm] = Form.useForm();
   const [editForm] = Form.useForm();
-  const [fileList, setFileList] = useState<File[]>([]);
 
   const { isLoading: loading, users } = useUsersQuery();
   const { createUser, updateUser, deleteUser } = useUsersMutations();
@@ -102,13 +100,12 @@ export const AdminUsersPage = () => {
         password: values.password,
         departmentId: values.departmentId,
         positionId: values.positionId,
-        file: fileList.length > 0 ? fileList[0] : undefined,
+        role: values.role as Role,
       };
 
       await createUser(createData);
       setIsCreateModalOpen(false);
       createForm.resetFields();
-      setFileList([]);
     } catch {
       setError("Ошибка при создании пользователя");
     }
@@ -387,11 +384,17 @@ export const AdminUsersPage = () => {
             </Select>
           </Form.Item>
 
-          <Form.Item label="Фото профиля" name="file">
-            {/* <Upload {...uploadProps}>
-              <Button icon={<UploadOutlined />}>Загрузить фото</Button>
-            </Upload> */}
-            <Button icon={<UploadOutlined />}>Загрузить фото</Button>
+          <Form.Item
+            label="Роль"
+            name="role"
+            rules={[{ required: true, message: "Выберите роль" }]}
+            initialValue={Role.USER}
+          >
+            <Select placeholder="Выберите роль">
+              <Option value={Role.USER}>Пользователь</Option>
+              <Option value={Role.ADMIN}>Администратор</Option>
+              <Option value={Role.SUPER_ADMIN}>Супер Администратор</Option>
+            </Select>
           </Form.Item>
 
           <Form.Item className={styles.formActions}>
@@ -400,7 +403,6 @@ export const AdminUsersPage = () => {
                 onClick={() => {
                   setIsCreateModalOpen(false);
                   createForm.resetFields();
-                  setFileList([]);
                 }}
               >
                 Отмена
