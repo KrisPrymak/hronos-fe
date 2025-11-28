@@ -35,7 +35,7 @@ import type {
   UpdateUserDto,
 } from "$shared/api/users-api-service/users-types";
 
-import { useUsersMutations, useUsersQuery } from "$shared/api";
+import { useUsersMutations, useUsersQuery, useDepartmentsQuery, usePositionsQuery } from "$shared/api";
 import { Loading } from "$shared/components";
 import { Role } from "$shared/types/role.enum";
 import { useUserRole } from "$shared/hooks/use-user-role";
@@ -47,19 +47,9 @@ type UserFormValues = {
   name: string;
   email: string;
   password: string;
-  departmentId: string;
-  positionId: string;
+  departmentId: number;
+  positionId: number;
   role?: string;
-};
-
-type Department = {
-  id: string;
-  name: string;
-};
-
-type Position = {
-  id: string;
-  name: string;
 };
 
 export const AdminUsersPage = () => {
@@ -74,23 +64,8 @@ export const AdminUsersPage = () => {
 
   const { isLoading: loading, users } = useUsersQuery();
   const { createUser, updateUser, deleteUser } = useUsersMutations();
-
-  // Временные данные для департаментов (пока нет API)
-  const departments: Department[] = [
-    { id: "1", name: "IT отдел" },
-    { id: "2", name: "HR отдел" },
-    { id: "3", name: "Финансовый отдел" },
-    { id: "4", name: "Маркетинг" },
-  ];
-
-  // Временные данные для позиций (пока нет API)
-  const positions: Position[] = [
-    { id: "1", name: "Разработчик" },
-    { id: "2", name: "Дизайнер" },
-    { id: "3", name: "Менеджер проектов" },
-    { id: "4", name: "Аналитик" },
-    { id: "5", name: "Тестировщик" },
-  ];
+  const { departments, isLoading: isLoadingDepartments } = useDepartmentsQuery();
+  const { positions, isLoading: isLoadingPositions } = usePositionsQuery();
 
   const handleCreateUser = async (values: UserFormValues) => {
     try {
@@ -98,8 +73,8 @@ export const AdminUsersPage = () => {
         name: values.name,
         email: values.email,
         password: values.password,
-        departmentId: values.departmentId,
-        positionId: values.positionId,
+        departmentId: String(values.departmentId),
+        positionId: String(values.positionId),
         role: values.role as Role,
       };
 
@@ -116,8 +91,8 @@ export const AdminUsersPage = () => {
     editForm.setFieldsValue({
       name: user.name || "",
       email: user.email || "",
-      departmentId: user.departmentId || "",
-      positionId: user.positionId || "",
+      departmentId: user.departmentId ? Number(user.departmentId) : undefined,
+      positionId: user.positionId ? Number(user.positionId) : undefined,
       role: user.role || Role.USER,
     });
     setIsEditModalOpen(true);
@@ -129,8 +104,8 @@ export const AdminUsersPage = () => {
         const updateData: UpdateUserDto = {
           name: values.name,
           email: values.email,
-          departmentId: values.departmentId,
-          positionId: values.positionId,
+          departmentId: String(values.departmentId),
+          positionId: String(values.positionId),
           role: values.role as Role,
         };
 
@@ -173,8 +148,8 @@ export const AdminUsersPage = () => {
   //   maxCount: 1,
   // };
 
-  if (loading) {
-    return <Loading text="Загрузка пользователей..." />;
+  if (loading || isLoadingDepartments || isLoadingPositions) {
+    return <Loading text="Загрузка данных..." />;
   }
 
   return (
@@ -460,8 +435,8 @@ export const AdminUsersPage = () => {
             name="departmentId"
             rules={[{ required: true, message: "Выберите департамент" }]}
           >
-            <Select placeholder="Выберите департамент">
-              {departments?.map((dept: Department) => (
+            <Select placeholder="Выберите департамент" loading={isLoadingDepartments}>
+              {departments?.map((dept) => (
                 <Option key={dept.id} value={dept.id}>
                   {dept.name}
                 </Option>
@@ -474,8 +449,8 @@ export const AdminUsersPage = () => {
             name="positionId"
             rules={[{ required: true, message: "Выберите должность" }]}
           >
-            <Select placeholder="Выберите должность">
-              {positions.map((pos) => (
+            <Select placeholder="Выберите должность" loading={isLoadingPositions}>
+              {positions?.map((pos) => (
                 <Option key={pos.id} value={pos.id}>
                   {pos.name}
                 </Option>
