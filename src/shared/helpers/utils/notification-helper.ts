@@ -1,3 +1,5 @@
+import { notification } from "antd";
+
 import { getNotificationApi } from "./notification-api";
 
 /**
@@ -28,10 +30,22 @@ export const extractErrorMessage = (
 };
 
 /**
+ * Получает notificationApi с fallback на статический notification
+ */
+export const getSafeNotificationApi = () => {
+  try {
+    return getNotificationApi();
+  } catch {
+    // Если notificationApi еще не инициализирован, используем статический notification
+    return notification;
+  }
+};
+
+/**
  * Показывает уведомление об успехе
  */
 export const showSuccessNotification = (message: string) => {
-  const notificationApi = getNotificationApi();
+  const notificationApi = getSafeNotificationApi();
   notificationApi.success({
     message,
     placement: "topLeft",
@@ -48,7 +62,7 @@ export const showErrorNotification = (
   description?: string
 ) => {
   const errorMessage = extractErrorMessage(error, defaultMessage);
-  const notificationApi = getNotificationApi();
+  const notificationApi = getSafeNotificationApi();
   notificationApi.error({
     message: errorMessage,
     description,

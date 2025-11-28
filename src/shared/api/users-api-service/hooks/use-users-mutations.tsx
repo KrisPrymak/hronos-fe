@@ -7,8 +7,10 @@ import { USERS_KEYS } from "../users-url";
 
 import type { CreateUserDto, UpdateUserDto } from "../users-types";
 
-import { getNotificationApi } from "@/shared/helpers/utils/notification-api";
-import { extractErrorMessage } from "@/shared/helpers/utils/notification-helper";
+import {
+  getSafeNotificationApi,
+  extractErrorMessage,
+} from "@/shared/helpers/utils/notification-helper";
 
 async function createUserRequest(
   _url: string,
@@ -30,7 +32,7 @@ async function deleteUserRequest(_url: string, { arg }: { arg: string }) {
 
 export const useUsersMutations = () => {
   const { mutate } = useSWRConfig();
-  const notificationApi = getNotificationApi();
+  const notificationApi = getSafeNotificationApi();
 
   const { trigger: createUser } = useSWRMutation(
     USERS_KEYS.createUser,

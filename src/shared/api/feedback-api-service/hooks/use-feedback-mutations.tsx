@@ -7,8 +7,10 @@ import { FEEDBACK_KEYS } from "../feedback-url";
 
 import type { CreateFeedbackDto } from "../feedback-types";
 
-import { getNotificationApi } from "@/shared/helpers/utils/notification-api";
-import { extractErrorMessage } from "@/shared/helpers/utils/notification-helper";
+import {
+  getSafeNotificationApi,
+  extractErrorMessage,
+} from "@/shared/helpers/utils/notification-helper";
 
 async function createFeedbackRequest(
   _url: string,
@@ -37,7 +39,7 @@ async function deleteFeedbackRequest(_url: string, { arg }: { arg: number }) {
 
 export const useFeedbackMutations = () => {
   const { mutate } = useSWRConfig();
-  const notificationApi = getNotificationApi();
+  const notificationApi = getSafeNotificationApi();
 
   const { trigger: createFeedback } = useSWRMutation(
     FEEDBACK_KEYS.createFeedback,

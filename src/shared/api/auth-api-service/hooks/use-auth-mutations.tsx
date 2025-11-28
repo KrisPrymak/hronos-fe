@@ -6,10 +6,15 @@ import { AUTH_NOTIFICATIONS } from "../auth-notifications";
 import { AUTH_KEYS } from "../auth-url";
 
 import type { AccountTokens } from "$shared/types/account-tokens";
-import type { LoginDto, RegisterDto } from "../auth-types";
+import type {
+  LoginDto,
+  RegisterDto,
+  ForgotPasswordDto,
+  ResetPasswordDto,
+} from "../auth-types";
 
 import { setAuthTokens } from "$shared/helpers/utils/get-auth-token";
-import { getNotificationApi } from "@/shared/helpers/utils/notification-api";
+import { getSafeNotificationApi } from "@/shared/helpers/utils/notification-helper";
 
 async function registerRequest(_url: string, { arg }: { arg: RegisterDto }) {
   return authApiService.register(arg);
@@ -19,9 +24,23 @@ async function loginRequest(_url: string, { arg }: { arg: LoginDto }) {
   return authApiService.login(arg);
 }
 
+async function forgotPasswordRequest(
+  _url: string,
+  { arg }: { arg: ForgotPasswordDto }
+) {
+  return authApiService.forgotPassword(arg);
+}
+
+async function resetPasswordRequest(
+  _url: string,
+  { arg }: { arg: ResetPasswordDto }
+) {
+  return authApiService.resetPassword(arg);
+}
+
 export const useAuthMutations = () => {
   const navigate = useNavigate();
-  const notificationApi = getNotificationApi();
+  const notificationApi = getSafeNotificationApi();
 
   const { trigger: register, isMutating: isRegistering } = useSWRMutation(
     AUTH_KEYS.register,
@@ -164,10 +183,67 @@ export const useAuthMutations = () => {
     }
   );
 
+  const { trigger: forgotPassword, isMutating: isForgotPasswordLoading } =
+    useSWRMutation(AUTH_KEYS.forgotPassword, forgotPasswordRequest, {
+      onSuccess: (data) => {
+        notificationApi.success({
+          message: "Ссылка для сброса пароля отправлена",
+          description: data.message,
+          placement: "topLeft",
+          duration: 4.5,
+        });
+      },
+      onError: (error: unknown) => {
+        const axiosError = error as {
+          response?: { data?: { message?: string } };
+        };
+        const errorMessage =
+          axiosError?.response?.data?.message ||
+          "Ошибка при запросе сброса пароля";
+
+        notificationApi.error({
+          message: errorMessage,
+          placement: "topLeft",
+          duration: 4.5,
+        });
+      },
+    });
+
+  const { trigger: resetPassword, isMutating: isResetPasswordLoading } =
+    useSWRMutation(AUTH_KEYS.resetPassword, resetPasswordRequest, {
+      onSuccess: (data) => {
+        notificationApi.success({
+          message: "Пароль успешно изменен",
+          description: data.message,
+          placement: "topLeft",
+          duration: 4.5,
+        });
+        navigate("/login");
+      },
+      onError: (error: unknown) => {
+        const axiosError = error as {
+          response?: { data?: { message?: string } };
+        };
+        const errorMessage =
+          axiosError?.response?.data?.message ||
+          "Ошибка при сбросе пароля";
+
+        notificationApi.error({
+          message: errorMessage,
+          placement: "topLeft",
+          duration: 4.5,
+        });
+      },
+    });
+
   return {
     register,
     login,
+    forgotPassword,
+    resetPassword,
     isRegistering,
     isLoggingIn,
+    isForgotPasswordLoading,
+    isResetPasswordLoading,
   };
 };

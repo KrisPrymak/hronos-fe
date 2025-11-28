@@ -7,8 +7,10 @@ import { DEPARTMENTS_KEYS } from "../departments-url";
 
 import type { CreateUpdateDepartmentDto } from "../departments-types";
 
-import { getNotificationApi } from "@/shared/helpers/utils/notification-api";
-import { extractErrorMessage } from "@/shared/helpers/utils/notification-helper";
+import {
+  getSafeNotificationApi,
+  extractErrorMessage,
+} from "@/shared/helpers/utils/notification-helper";
 
 async function createDepartmentRequest(
   _url: string,
@@ -30,7 +32,7 @@ async function deleteDepartmentRequest(_url: string, { arg }: { arg: number }) {
 
 export const useDepartmentsMutations = () => {
   const { mutate } = useSWRConfig();
-  const notificationApi = getNotificationApi();
+  const notificationApi = getSafeNotificationApi();
 
   const { trigger: createDepartment } = useSWRMutation(
     DEPARTMENTS_KEYS.createDepartment,

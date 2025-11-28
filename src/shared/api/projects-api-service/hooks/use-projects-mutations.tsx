@@ -7,8 +7,10 @@ import { PROJECTS_KEYS } from "../projects-url";
 
 import type { CreateUpdateProjectDto } from "../projects-types";
 
-import { getNotificationApi } from "@/shared/helpers/utils/notification-api";
-import { extractErrorMessage } from "@/shared/helpers/utils/notification-helper";
+import {
+  getSafeNotificationApi,
+  extractErrorMessage,
+} from "@/shared/helpers/utils/notification-helper";
 
 async function createProjectRequest(
   _url: string,
@@ -30,7 +32,7 @@ async function deleteProjectRequest(_url: string, { arg }: { arg: number }) {
 
 export const useProjectsMutations = () => {
   const { mutate } = useSWRConfig();
-  const notificationApi = getNotificationApi();
+  const notificationApi = getSafeNotificationApi();
 
   const { trigger: createProject } = useSWRMutation(
     PROJECTS_KEYS.createProject,

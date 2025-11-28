@@ -7,8 +7,10 @@ import { NEWS_KEYS } from "../news-url";
 
 import type { CreateNewsDto, UpdateNewsDto } from "../news-types";
 
-import { getNotificationApi } from "@/shared/helpers/utils/notification-api";
-import { extractErrorMessage } from "@/shared/helpers/utils/notification-helper";
+import {
+  getSafeNotificationApi,
+  extractErrorMessage,
+} from "@/shared/helpers/utils/notification-helper";
 
 
 async function createNewsRequest(
@@ -31,7 +33,7 @@ async function deleteNewsRequest(_url: string, { arg }: { arg: number }) {
 
 export const useNewsMutations = () => {
   const { mutate } = useSWRConfig();
-  const notificationApi = getNotificationApi();
+  const notificationApi = getSafeNotificationApi();
 
   const invalidateNewsCache = () => {
     // Инвалидируем все варианты ключей для новостей

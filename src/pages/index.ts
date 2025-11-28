@@ -11,3 +11,5 @@ export { AdminPage } from "./admin-page/admin-page";
 export { NewsPage } from "./news-page/news-page";
 export { LoginPage } from "./login-page/login-page";
 export { RegisterPage } from "./register-page/register-page";
+export { ForgotPasswordPage } from "./forgot-password-page/forgot-password-page";
+export { ResetPasswordPage } from "./reset-password-page/reset-password-page";

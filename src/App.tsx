@@ -20,6 +20,8 @@ import {
   NewsPage,
   LoginPage,
   RegisterPage,
+  ForgotPasswordPage,
+  ResetPasswordPage,
 } from "./pages";
 import { AdminDepartmentsPage } from "./pages/admin-page/admin-departments-page";
 import { AdminNewsPage } from "./pages/admin-page/admin-news-page";
@@ -40,6 +42,8 @@ function AppContent() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         <Route
           path="/"

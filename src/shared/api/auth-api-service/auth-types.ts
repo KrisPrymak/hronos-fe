@@ -13,4 +13,18 @@ export type LoginDto = {
   password: string;
 };
 
+export type ForgotPasswordDto = {
+  email: string;
+};
+
+export type ForgotPasswordResponse = {
+  token: string;
+  message: string;
+};
+
+export type ResetPasswordDto = {
+  token: string;
+  newPassword: string;
+};
+
 export type AuthResponse = AccountTokens;

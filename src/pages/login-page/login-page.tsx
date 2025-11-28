@@ -84,6 +84,10 @@ export const LoginPage = () => {
             </Button>
           </Form.Item>
 
+          <div className={styles.forgotPassword}>
+            <Link to="/forgot-password">Забыли пароль?</Link>
+          </div>
+
           <div className={styles.footer}>
             <span>Нет аккаунта? </span>
             <Link to="/register">Зарегистрироваться</Link>

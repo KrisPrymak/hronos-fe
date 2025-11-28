@@ -7,8 +7,10 @@ import { POSITIONS_KEYS } from "../positions-url";
 
 import type { CreateUpdatePositionDto } from "../positions-types";
 
-import { getNotificationApi } from "@/shared/helpers/utils/notification-api";
-import { extractErrorMessage } from "@/shared/helpers/utils/notification-helper";
+import {
+  getSafeNotificationApi,
+  extractErrorMessage,
+} from "@/shared/helpers/utils/notification-helper";
 
 async function createPositionRequest(
   _url: string,
@@ -30,7 +32,7 @@ async function deletePositionRequest(_url: string, { arg }: { arg: number }) {
 
 export const usePositionsMutations = () => {
   const { mutate } = useSWRConfig();
-  const notificationApi = getNotificationApi();
+  const notificationApi = getSafeNotificationApi();
 
   const { trigger: createPosition } = useSWRMutation(
     POSITIONS_KEYS.createPosition,
