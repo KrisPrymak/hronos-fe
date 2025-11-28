@@ -29,18 +29,23 @@ import { useNavigate } from "react-router-dom";
 
 import styles from "./admin-page.module.scss";
 
+import type { Department } from "$shared/api/departments-api-service/departments-types";
+import type { Position } from "$shared/api/positions-api-service/positions-types";
 import type {
   User,
   CreateUserDto,
   UpdateUserDto,
 } from "$shared/api/users-api-service/users-types";
-import type { Department } from "$shared/api/departments-api-service/departments-types";
-import type { Position } from "$shared/api/positions-api-service/positions-types";
 
-import { useUsersMutations, useUsersQuery, useDepartmentsQuery, usePositionsQuery } from "$shared/api";
+import {
+  useUsersMutations,
+  useUsersQuery,
+  useDepartmentsQuery,
+  usePositionsQuery,
+} from "$shared/api";
 import { Loading } from "$shared/components";
-import { Role } from "$shared/types/role.enum";
 import { useUserRole } from "$shared/hooks/use-user-role";
+import { Role } from "$shared/types/role.enum";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -66,7 +71,8 @@ export const AdminUsersPage = () => {
 
   const { isLoading: loading, users } = useUsersQuery();
   const { createUser, updateUser, deleteUser } = useUsersMutations();
-  const { departments, isLoading: isLoadingDepartments } = useDepartmentsQuery();
+  const { departments, isLoading: isLoadingDepartments } =
+    useDepartmentsQuery();
   const { positions, isLoading: isLoadingPositions } = usePositionsQuery();
 
   const handleCreateUser = async (values: UserFormValues) => {
@@ -437,7 +443,10 @@ export const AdminUsersPage = () => {
             name="departmentId"
             rules={[{ required: true, message: "Выберите департамент" }]}
           >
-            <Select placeholder="Выберите департамент" loading={isLoadingDepartments}>
+            <Select
+              placeholder="Выберите департамент"
+              loading={isLoadingDepartments}
+            >
               {departments?.map((dept) => (
                 <Option key={dept.id} value={dept.id}>
                   {dept.name}
@@ -451,7 +460,10 @@ export const AdminUsersPage = () => {
             name="positionId"
             rules={[{ required: true, message: "Выберите должность" }]}
           >
-            <Select placeholder="Выберите должность" loading={isLoadingPositions}>
+            <Select
+              placeholder="Выберите должность"
+              loading={isLoadingPositions}
+            >
               {positions?.map((pos) => (
                 <Option key={pos.id} value={pos.id}>
                   {pos.name}

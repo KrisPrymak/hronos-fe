@@ -27,11 +27,13 @@ export const EmployeesPage = () => {
           {text}
         </Space>
       ),
+      responsive: ["xs", "sm", "md", "lg", "xl"] as const,
     },
     {
       title: "Email",
       dataIndex: "email",
       key: "email",
+      responsive: ["sm", "md", "lg", "xl"] as const,
     },
     {
       title: "Департамент",
@@ -41,6 +43,7 @@ export const EmployeesPage = () => {
         const department = departments?.find((d) => d.id === departmentId);
         return department?.name || departmentId;
       },
+      responsive: ["md", "lg", "xl"] as const,
     },
     {
       title: "Должность",
@@ -50,6 +53,7 @@ export const EmployeesPage = () => {
         const position = positions?.find((p) => p.id === positionId);
         return position?.name || positionId;
       },
+      responsive: ["lg", "xl"] as const,
     },
   ];
 
@@ -61,6 +65,8 @@ export const EmployeesPage = () => {
         columns={columns}
         rowKey="id"
         loading={isLoading}
+        scroll={{ x: "max-content" }}
+        pagination={{ pageSize: 10, responsive: true }}
       />
     </div>
   );

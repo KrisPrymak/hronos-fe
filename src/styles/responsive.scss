@@ -1,0 +1,134 @@
+// Адаптивные утилиты для всего проекта
+
+// Breakpoints
+$mobile: 576px;
+$tablet: 768px;
+$desktop: 992px;
+$large-desktop: 1200px;
+
+// Миксины для медиа-запросов
+@mixin mobile {
+  @media (max-width: #{$mobile - 1px}) {
+    @content;
+  }
+}
+
+@mixin tablet {
+  @media (min-width: #{$mobile}) and (max-width: #{$desktop - 1px}) {
+    @content;
+  }
+}
+
+@mixin mobile-tablet {
+  @media (max-width: #{$desktop - 1px}) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @media (min-width: #{$desktop}) {
+    @content;
+  }
+}
+
+// Адаптивные классы
+.hide-mobile {
+  @include mobile {
+    display: none !important;
+  }
+}
+
+.hide-tablet {
+  @include tablet {
+    display: none !important;
+  }
+}
+
+.hide-desktop {
+  @include desktop {
+    display: none !important;
+  }
+}
+
+.show-mobile-only {
+  display: none !important;
+
+  @include mobile {
+    display: block !important;
+  }
+}
+
+// Адаптивные отступы
+.responsive-padding {
+  padding: 24px;
+
+  @include mobile-tablet {
+    padding: 16px;
+  }
+}
+
+// Адаптивные заголовки
+.responsive-title {
+  font-size: 28px;
+
+  @include mobile-tablet {
+    font-size: 22px;
+  }
+
+  @include mobile {
+    font-size: 20px;
+  }
+}
+
+// Адаптивная таблица
+.responsive-table {
+  @include mobile-tablet {
+    overflow-x: auto;
+    
+    .ant-table {
+      min-width: 600px;
+    }
+  }
+}
+
+// Адаптивные карточки
+.responsive-cards {
+  .ant-row {
+    margin-left: -8px !important;
+    margin-right: -8px !important;
+
+    > .ant-col {
+      padding-left: 8px !important;
+      padding-right: 8px !important;
+    }
+  }
+}
+
+// Адаптивные формы
+.responsive-form {
+  @include mobile {
+    .ant-form-item {
+      margin-bottom: 16px;
+    }
+
+    .ant-input,
+    .ant-select,
+    .ant-picker {
+      font-size: 16px; // Предотвращает zoom на iOS
+    }
+  }
+}
+
+// Скрытие колонок таблицы на мобильных
+.hide-column-mobile {
+  @include mobile {
+    display: none !important;
+  }
+}
+
+.hide-column-tablet {
+  @include tablet {
+    display: none !important;
+  }
+}
+

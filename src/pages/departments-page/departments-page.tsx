@@ -19,18 +19,14 @@ export const DepartmentsPage = () => {
           {text}
         </Space>
       ),
+      responsive: ["xs", "sm", "md", "lg", "xl"] as const,
     },
     {
       title: "Описание",
       dataIndex: "description",
       key: "description",
       render: (description: string) => description || "—",
-    },
-    {
-      title: "Дата создания",
-      dataIndex: "createdAt",
-      key: "createdAt",
-      render: (date: string) => new Date(date).toLocaleDateString("ru-RU"),
+      responsive: ["sm", "md", "lg", "xl"] as const,
     },
   ];
 
@@ -43,6 +39,7 @@ export const DepartmentsPage = () => {
         rowKey="id"
         loading={isLoading}
         pagination={{ pageSize: 10 }}
+        scroll={{ x: "max-content" }}
       />
     </div>
   );
