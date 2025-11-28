@@ -38,6 +38,8 @@ import type {
 
 import { useUsersMutations, useUsersQuery } from "$shared/api";
 import { Loading } from "$shared/components";
+import { Role } from "$shared/types/role.enum";
+import { useUserRole } from "$shared/hooks/use-user-role";
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -48,6 +50,7 @@ type UserFormValues = {
   password: string;
   departmentId: string;
   positionId: string;
+  role?: string;
 };
 
 type Department = {
@@ -62,6 +65,7 @@ type Position = {
 
 export const AdminUsersPage = () => {
   const navigate = useNavigate();
+  const { isSuperAdmin } = useUserRole();
   const [error, setError] = useState<string>("");
   const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
@@ -117,6 +121,7 @@ export const AdminUsersPage = () => {
       email: user.email || "",
       departmentId: user.departmentId || "",
       positionId: user.positionId || "",
+      role: user.role || Role.USER,
     });
     setIsEditModalOpen(true);
   };
@@ -129,6 +134,7 @@ export const AdminUsersPage = () => {
           email: values.email,
           departmentId: values.departmentId,
           positionId: values.positionId,
+          role: values.role as Role,
         };
 
         await updateUser({ id: userToEdit.id, data: updateData });
@@ -472,6 +478,20 @@ export const AdminUsersPage = () => {
               ))}
             </Select>
           </Form.Item>
+
+          {isSuperAdmin && (
+            <Form.Item
+              label="Роль"
+              name="role"
+              rules={[{ required: true, message: "Выберите роль" }]}
+            >
+              <Select placeholder="Выберите роль">
+                <Option value={Role.USER}>Пользователь</Option>
+                <Option value={Role.ADMIN}>Администратор</Option>
+                <Option value={Role.SUPER_ADMIN}>Супер Администратор</Option>
+              </Select>
+            </Form.Item>
+          )}
 
           <Form.Item className={styles.formActions}>
             <Space>

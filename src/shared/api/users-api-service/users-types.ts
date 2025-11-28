@@ -22,6 +22,7 @@ export type CreateUserDto = {
 
 export type UpdateUserDto = Partial<Omit<CreateUserDto, "file">> & {
   file?: File;
+  role?: Role;
 };
 
 export type UserPage = PageList & {
