@@ -5,7 +5,6 @@ import {
   EditOutlined,
   DeleteOutlined,
   PlusOutlined,
-  MessageOutlined,
   ArrowLeftOutlined,
   UploadOutlined,
 } from "@ant-design/icons";
@@ -23,6 +22,7 @@ import {
   Form,
   Input,
   Select,
+  Popconfirm,
   // Upload,
   // message,
 } from "antd";
@@ -233,15 +233,17 @@ export const AdminUsersPage = () => {
                     onClick={() => handleEditClick(user)}
                     className={styles.editIcon}
                   />,
-                  <MessageOutlined
-                    key="message"
-                    className={styles.messageIcon}
-                  />,
-                  <DeleteOutlined
+                  <Popconfirm
                     key="delete"
-                    onClick={() => handleDeleteClick(user)}
-                    className={styles.deleteIcon}
-                  />,
+                    title="Удалить пользователя?"
+                    description="Вы уверены, что хотите удалить этого пользователя? Это действие нельзя отменить."
+                    onConfirm={() => handleDeleteClick(user)}
+                    okText="Удалить"
+                    cancelText="Отмена"
+                    okButtonProps={{ danger: true }}
+                  >
+                    <DeleteOutlined className={styles.deleteIcon} />
+                  </Popconfirm>,
                 ]}
                 className={styles.userCard}
               >

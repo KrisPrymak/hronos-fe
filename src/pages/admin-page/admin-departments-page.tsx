@@ -23,19 +23,13 @@ import {
 
 import styles from "./admin-page.module.scss";
 
-// import type {
-//   Department,
-//   CreateDepartmentDto,
-// } from "$shared/api/department-api-service/department-types";
+import type {
+  Department,
+  CreateDepartmentDto,
+} from "$shared/api/departments-api-service/departments-types";
 
-// import { useDepartmentsMutations, useDepartmentsQuery } from "$shared/api";
-
-type Department = {
-  id: string;
-  name: string;
-  description: string;
-  createdAt: string;
-};
+import { useDepartmentsMutations, useDepartmentsQuery } from "$shared/api";
+import { Loading } from "$shared/components";
 
 const { Title, Text } = Typography;
 
@@ -43,49 +37,23 @@ export const AdminDepartmentsPage = () => {
   const [error, setError] = useState<string>("");
   const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
-  const [, setDepartmentToEdit] = useState<Department | null>(null);
+  const [departmentToEdit, setDepartmentToEdit] = useState<Department | null>(null);
   const [createForm] = Form.useForm();
   const [editForm] = Form.useForm();
 
-  // const { departments } = useDepartmentsQuery();
-  const departments = [
-    {
-      id: "1",
-      name: "IT отдел",
-      description: "IT отдел",
-      createdAt: "2024-01-01",
-    },
-    {
-      id: "2",
-      name: "HR отдел",
-      description: "HR отдел",
-      createdAt: "2024-01-01",
-    },
-    {
-      id: "3",
-      name: "Финансовый отдел",
-      description: "Финансовый отдел",
-      createdAt: "2024-01-01",
-    },
-    {
-      id: "4",
-      name: "Маркетинг",
-      description: "Маркетинг",
-      createdAt: "2024-01-01",
-    },
-  ];
-  // const { createDepartment, updateDepartment, deleteDepartment } =
-  //   useDepartmentsMutations();
+  const { departments, isLoading } = useDepartmentsQuery();
+  const { createDepartment, updateDepartment, deleteDepartment } =
+    useDepartmentsMutations();
 
-  // const handleCreateDepartment = async (values: CreateDepartmentDto) => {
-  //   try {
-  //     await createDepartment(values);
-  //     setIsCreateModalOpen(false);
-  //     createForm.resetFields();
-  //   } catch {
-  //     setError("Ошибка при создании департамента");
-  //   }
-  // };
+  const handleCreateDepartment = async (values: CreateDepartmentDto) => {
+    try {
+      await createDepartment(values);
+      setIsCreateModalOpen(false);
+      createForm.resetFields();
+    } catch {
+      setError("Ошибка при создании департамента");
+    }
+  };
 
   const handleEditClick = (department: Department) => {
     setDepartmentToEdit(department);
@@ -96,34 +64,30 @@ export const AdminDepartmentsPage = () => {
     setIsEditModalOpen(true);
   };
 
-  // const handleUpdateDepartment = async (values: CreateDepartmentDto) => {
-  //   try {
-  //     if (departmentToEdit) {
-  //       await updateDepartment(departmentToEdit.id, values);
-  //       setIsEditModalOpen(false);
-  //       setDepartmentToEdit(null);
-  //       editForm.resetFields();
-  //     }
-  //   } catch {
-  //     setError("Ошибка при обновлении департамента");
-  //   }
-  // };
-
-  // const handleDeleteClick = async (department: Department) => {
-  //   try {
-  //     await deleteDepartment(department.id);
-  //   } catch {
-  //     setError("Ошибка при удалении департамента");
-  //   }
-  // };
-
-  const handleDeleteClick = (_department: Department) => {
-    // Обработка удаления департамента
+  const handleUpdateDepartment = async (values: CreateDepartmentDto) => {
+    try {
+      if (departmentToEdit) {
+        await updateDepartment({ id: departmentToEdit.id, data: values });
+        setIsEditModalOpen(false);
+        setDepartmentToEdit(null);
+        editForm.resetFields();
+      }
+    } catch {
+      setError("Ошибка при обновлении департамента");
+    }
   };
 
-  const handleCreateDepartment = (_values: Department) => {
-    // Обработка создания департамента
+  const handleDeleteClick = async (department: Department) => {
+    try {
+      await deleteDepartment(department.id);
+    } catch {
+      setError("Ошибка при удалении департамента");
+    }
   };
+
+  if (isLoading) {
+    return <Loading text="Загрузка департаментов..." />;
+  }
 
   return (
     <div className={styles.adminPage}>
@@ -313,7 +277,7 @@ export const AdminDepartmentsPage = () => {
         <Form
           form={editForm}
           layout="vertical"
-          // onFinish={handleUpdateDepartment}
+          onFinish={handleUpdateDepartment}
           className={styles.form}
         >
           <Form.Item
