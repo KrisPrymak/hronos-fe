@@ -3,7 +3,7 @@ import {
   ProjectOutlined,
   CommentOutlined,
 } from "@ant-design/icons";
-import { Typography, Button } from "antd";
+import { Typography, Button, message } from "antd";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import pdfMake from "pdfmake/build/pdfmake";
@@ -122,11 +122,40 @@ export const ReportsPage = () => {
     try {
       const rows = parseCsvToArray(csvData);
       if (rows.length === 0) {
+        message.warning("Нет данных для экспорта");
         return;
       }
 
       const headers = rows[0];
+      const headerCount = headers.length;
       const dataRows = rows.slice(1);
+
+      console.log("PDF Export - Headers:", headers, "Count:", headerCount);
+      console.log("PDF Export - Data rows:", dataRows.length);
+
+      // Нормализуем строки данных - приводим к одинаковому количеству колонок
+      const normalizedDataRows = dataRows.map((row, index) => {
+        const normalizedRow = [...row];
+        const originalLength = normalizedRow.length;
+
+        // Если строка короче заголовка - добавляем пустые ячейки
+        while (normalizedRow.length < headerCount) {
+          normalizedRow.push("");
+        }
+        // Если строка длиннее заголовка - обрезаем
+        if (normalizedRow.length > headerCount) {
+          normalizedRow.length = headerCount;
+        }
+
+        if (originalLength !== headerCount) {
+          console.log(
+            `Row ${index}: adjusted from ${originalLength} to ${headerCount} columns`,
+            row
+          );
+        }
+
+        return normalizedRow;
+      });
 
       const tableBody = [
         headers.map((header) => ({
@@ -134,7 +163,7 @@ export const ReportsPage = () => {
           style: "tableHeader",
           bold: true,
         })),
-        ...dataRows.map((row) =>
+        ...normalizedDataRows.map((row) =>
           row.map((cell) => ({
             text: cell || "",
             style: "tableCell",
@@ -178,8 +207,10 @@ export const ReportsPage = () => {
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
       pdfMake.createPdf(docDefinition).download(fileName);
-    } catch {
-      // Ошибка генерации PDF
+      message.success("Отчет успешно загружен");
+    } catch (error) {
+      console.error("Ошибка генерации PDF:", error);
+      message.error("Не удалось сгенерировать PDF отчет");
     }
   };
 
