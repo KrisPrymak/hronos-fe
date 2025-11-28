@@ -25,7 +25,7 @@ import styles from "./admin-page.module.scss";
 
 import type {
   Department,
-  CreateDepartmentDto,
+  CreateUpdateDepartmentDto,
 } from "$shared/api/departments-api-service/departments-types";
 
 import { useDepartmentsMutations, useDepartmentsQuery } from "$shared/api";
@@ -45,7 +45,7 @@ export const AdminDepartmentsPage = () => {
   const { createDepartment, updateDepartment, deleteDepartment } =
     useDepartmentsMutations();
 
-  const handleCreateDepartment = async (values: CreateDepartmentDto) => {
+  const handleCreateDepartment = async (values: CreateUpdateDepartmentDto) => {
     try {
       await createDepartment(values);
       setIsCreateModalOpen(false);
@@ -64,7 +64,7 @@ export const AdminDepartmentsPage = () => {
     setIsEditModalOpen(true);
   };
 
-  const handleUpdateDepartment = async (values: CreateDepartmentDto) => {
+  const handleUpdateDepartment = async (values: CreateUpdateDepartmentDto) => {
     try {
       if (departmentToEdit) {
         await updateDepartment({ id: departmentToEdit.id, data: values });
@@ -164,12 +164,6 @@ export const AdminDepartmentsPage = () => {
                     >
                       <Text type="secondary">
                         {department.description || "Без описания"}
-                      </Text>
-                      <Text type="secondary" className={styles.dateText}>
-                        Создан:{" "}
-                        {new Date(department.createdAt).toLocaleDateString(
-                          "ru-RU"
-                        )}
                       </Text>
                     </Space>
                   }
