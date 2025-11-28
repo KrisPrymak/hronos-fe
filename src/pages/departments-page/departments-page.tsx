@@ -1,6 +1,9 @@
 import { ApartmentOutlined } from "@ant-design/icons";
 import { Typography, Table, Space, Avatar } from "antd";
 
+import type { Department } from "@/shared/api/departments-api-service/departments-types";
+import type { ColumnsType } from "antd/es/table";
+
 import { useDepartmentsQuery } from "$shared/api";
 
 const { Title } = Typography;
@@ -8,7 +11,7 @@ const { Title } = Typography;
 export const DepartmentsPage = () => {
   const { departments, isLoading } = useDepartmentsQuery();
 
-  const columns = [
+  const columns: ColumnsType<Department> = [
     {
       title: "Департамент",
       dataIndex: "name",

@@ -1,13 +1,14 @@
 import { UserOutlined } from "@ant-design/icons";
 import { Typography, Table, Avatar, Space } from "antd";
 
+import type { User } from "@/shared/api/users-api-service/users-types";
+import type { ColumnsType } from "antd/es/table";
+
 import {
   useDepartmentsQuery,
   usePositionsQuery,
   useUsersQuery,
 } from "@/shared/api";
-
-// import { useUsersQuery, useDepartmentsQuery } from "$shared/api";\
 
 const { Title } = Typography;
 
@@ -16,7 +17,7 @@ export const EmployeesPage = () => {
   const { departments } = useDepartmentsQuery();
   const { positions } = usePositionsQuery();
 
-  const columns = [
+  const columns: ColumnsType<User> = [
     {
       title: "Сотрудник",
       dataIndex: "name",

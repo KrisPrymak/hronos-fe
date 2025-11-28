@@ -25,13 +25,13 @@ import {
 import dayjs from "dayjs";
 
 import type { TimeTracking } from "@/shared/api/time-tracking-api-service/time-tracking-types";
+import type { ColumnsType } from "antd/es/table";
 import type { Dayjs } from "dayjs";
 
 import { useProjectsQuery } from "@/shared/api/projects-api-service";
 import { useTimeTrackingMutations } from "@/shared/api/time-tracking-api-service";
 import { useTimeTrackingQuery } from "@/shared/api/time-tracking-api-service/hooks/use-time-tracking-api";
 import { Loading } from "@/shared/components";
-
 
 const { Title } = Typography;
 const { Option } = Select;
@@ -122,7 +122,7 @@ export const WorkTimePage = () => {
     await deleteTimeTracking(id);
   };
 
-  const columns = [
+  const columns: ColumnsType<TimeTracking> = [
     {
       title: "Дата",
       dataIndex: "date",
@@ -182,8 +182,17 @@ export const WorkTimePage = () => {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-        <Title level={2} style={{ margin: 0 }}>Мое рабочее время</Title>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 24,
+        }}
+      >
+        <Title level={2} style={{ margin: 0 }}>
+          Мое рабочее время
+        </Title>
         <Button
           type="primary"
           icon={<PlusOutlined />}
@@ -293,7 +302,12 @@ export const WorkTimePage = () => {
             name="hours"
             rules={[
               { required: true, message: "Введите количество часов" },
-              { type: "number", min: 0.5, max: 24, message: "От 0.5 до 24 часов" },
+              {
+                type: "number",
+                min: 0.5,
+                max: 24,
+                message: "От 0.5 до 24 часов",
+              },
             ]}
           >
             <InputNumber
@@ -347,7 +361,12 @@ export const WorkTimePage = () => {
             name="hours"
             rules={[
               { required: true, message: "Введите количество часов" },
-              { type: "number", min: 0.5, max: 24, message: "От 0.5 до 24 часов" },
+              {
+                type: "number",
+                min: 0.5,
+                max: 24,
+                message: "От 0.5 до 24 часов",
+              },
             ]}
           >
             <InputNumber
