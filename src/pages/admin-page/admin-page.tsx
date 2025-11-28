@@ -13,10 +13,6 @@ import {
   Row,
   Col,
   Statistic,
-  Table,
-  Tag,
-  Button,
-  Space,
 } from "antd";
 import { useNavigate } from "react-router-dom";
 
@@ -70,94 +66,6 @@ export const AdminPage = () => {
   if (isLoading) {
     return <Loading text="Загрузка статистики..." />;
   }
-
-  const staticUsers = [
-    {
-      id: "1",
-      name: "Иванов И.И.",
-      email: "ivan@company.com",
-      role: "Пользователь",
-      status: "Активен",
-      lastLogin: "2024-12-07",
-    },
-    {
-      id: "2",
-      name: "Петрова А.С.",
-      email: "anna@company.com",
-      role: "Модератор",
-      status: "Активен",
-      lastLogin: "2024-12-07",
-    },
-    {
-      id: "3",
-      name: "Сидоров П.В.",
-      email: "petr@company.com",
-      role: "Администратор",
-      status: "Заблокирован",
-      lastLogin: "2024-12-05",
-    },
-  ];
-
-  const getRoleColor = (role: string) => {
-    switch (role) {
-      case "Администратор":
-        return "red";
-      case "Модератор":
-        return "orange";
-      case "Пользователь":
-        return "blue";
-      default:
-        return "default";
-    }
-  };
-
-  const getStatusColor = (status: string) => {
-    return status === "Активен" ? "green" : "red";
-  };
-
-  const columns = [
-    {
-      title: "Пользователь",
-      dataIndex: "name",
-      key: "name",
-    },
-    {
-      title: "Email",
-      dataIndex: "email",
-      key: "email",
-    },
-    {
-      title: "Роль",
-      dataIndex: "role",
-      key: "role",
-      render: (role: string) => <Tag color={getRoleColor(role)}>{role}</Tag>,
-    },
-    {
-      title: "Статус",
-      dataIndex: "status",
-      key: "status",
-      render: (status: string) => (
-        <Tag color={getStatusColor(status)}>{status}</Tag>
-      ),
-    },
-    {
-      title: "Последний вход",
-      dataIndex: "lastLogin",
-      key: "lastLogin",
-    },
-    {
-      title: "Действия",
-      key: "actions",
-      render: () => (
-        <Space className={styles.actionButtons}>
-          <Button size="small">Редактировать</Button>
-          <Button size="small" danger>
-            Блокировать
-          </Button>
-        </Space>
-      ),
-    },
-  ];
 
   return (
     <div className={styles.adminPage}>
@@ -268,10 +176,6 @@ export const AdminPage = () => {
           </Col>
         ))}
       </Row>
-
-      <Card title="Управление пользователями" className={styles.usersTable}>
-        <Table dataSource={staticUsers} columns={columns} rowKey="id" />
-      </Card>
     </div>
   );
 };
