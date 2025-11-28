@@ -1,53 +1,377 @@
+import { useState, useMemo } from "react";
+
 import {
   ClockCircleOutlined,
-  PlayCircleOutlined,
-  PauseCircleOutlined,
+  PlusOutlined,
+  EditOutlined,
+  DeleteOutlined,
 } from "@ant-design/icons";
-import { Typography, Card, Button, Space, Timeline, Statistic } from "antd";
+import {
+  Typography,
+  Card,
+  Button,
+  Table,
+  Statistic,
+  Row,
+  Col,
+  Modal,
+  Form,
+  DatePicker,
+  InputNumber,
+  Select,
+  Popconfirm,
+  Empty,
+} from "antd";
+import dayjs from "dayjs";
 
 import styles from "./work-time-page.module.scss";
 
-const { Title, Text } = Typography;
+import { useTimeTrackingQuery } from "@/shared/api/time-tracking-api-service/hooks/use-time-tracking-api";
+import { useTimeTrackingMutations } from "@/shared/api/time-tracking-api-service";
+import { useProjectsQuery } from "@/shared/api/projects-api-service";
+import { Loading } from "@/shared/components";
+
+import type { TimeTracking } from "@/shared/api/time-tracking-api-service/time-tracking-types";
+import type { Dayjs } from "dayjs";
+
+const { Title } = Typography;
+const { Option } = Select;
 
 export const WorkTimePage = () => {
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [recordToEdit, setRecordToEdit] = useState<TimeTracking | null>(null);
+  const [createForm] = Form.useForm();
+  const [editForm] = Form.useForm();
+
+  const { timeTracking, isLoading } = useTimeTrackingQuery();
+  const { createTimeTracking, updateTimeTracking, deleteTimeTracking } =
+    useTimeTrackingMutations();
+  const { projects, isLoading: isLoadingProjects } = useProjectsQuery();
+
+  const statistics = useMemo(() => {
+    if (!timeTracking) return { today: 0, thisWeek: 0, thisMonth: 0, total: 0 };
+
+    const now = dayjs();
+    const today = now.startOf("day");
+    const weekStart = now.startOf("week");
+    const monthStart = now.startOf("month");
+
+    const stats = timeTracking.reduce(
+      (acc, record) => {
+        const recordDate = dayjs(record.date);
+
+        if (recordDate.isSame(today, "day")) {
+          acc.today += record.hours;
+        }
+        if (recordDate.isAfter(weekStart)) {
+          acc.thisWeek += record.hours;
+        }
+        if (recordDate.isAfter(monthStart)) {
+          acc.thisMonth += record.hours;
+        }
+        acc.total += record.hours;
+
+        return acc;
+      },
+      { today: 0, thisWeek: 0, thisMonth: 0, total: 0 }
+    );
+
+    return stats;
+  }, [timeTracking]);
+
+  const handleCreateRecord = async (values: {
+    date: Dayjs;
+    hours: number;
+    projectId: number;
+  }) => {
+    await createTimeTracking({
+      date: values.date.format("YYYY-MM-DD"),
+      hours: values.hours,
+      projectId: values.projectId,
+      userId: 1, // TODO: получать из контекста текущего пользователя
+    });
+    setIsCreateModalOpen(false);
+    createForm.resetFields();
+  };
+
+  const handleEditClick = (record: TimeTracking) => {
+    setRecordToEdit(record);
+    editForm.setFieldsValue({
+      date: dayjs(record.date),
+      hours: record.hours,
+    });
+    setIsEditModalOpen(true);
+  };
+
+  const handleUpdateRecord = async (values: { date: Dayjs; hours: number }) => {
+    if (!recordToEdit) return;
+
+    await updateTimeTracking({
+      id: recordToEdit.id,
+      data: {
+        date: values.date.format("YYYY-MM-DD"),
+        hours: values.hours,
+      },
+    });
+    setIsEditModalOpen(false);
+    setRecordToEdit(null);
+    editForm.resetFields();
+  };
+
+  const handleDeleteClick = async (id: number) => {
+    await deleteTimeTracking(id);
+  };
+
+  const columns = [
+    {
+      title: "Дата",
+      dataIndex: "date",
+      key: "date",
+      render: (date: string) => dayjs(date).format("DD.MM.YYYY"),
+      sorter: (a: TimeTracking, b: TimeTracking) =>
+        dayjs(a.date).unix() - dayjs(b.date).unix(),
+      defaultSortOrder: "descend" as const,
+    },
+    {
+      title: "Проект",
+      dataIndex: "projectId",
+      key: "projectId",
+      render: (projectId: number) => {
+        const project = projects?.find((p) => p.id === projectId);
+        return project?.name || `Проект #${projectId}`;
+      },
+    },
+    {
+      title: "Часы",
+      dataIndex: "hours",
+      key: "hours",
+      render: (hours: number) => `${hours} ч`,
+    },
+    {
+      title: "Действия",
+      key: "actions",
+      render: (_: unknown, record: TimeTracking) => (
+        <div style={{ display: "flex", gap: "8px" }}>
+          <Button
+            size="small"
+            icon={<EditOutlined />}
+            onClick={() => handleEditClick(record)}
+          />
+          <Popconfirm
+            title="Удалить запись?"
+            description="Вы уверены, что хотите удалить эту запись времени?"
+            onConfirm={() => handleDeleteClick(record.id)}
+            okText="Удалить"
+            cancelText="Отмена"
+            okButtonProps={{ danger: true }}
+          >
+            <Button size="small" danger icon={<DeleteOutlined />} />
+          </Popconfirm>
+        </div>
+      ),
+    },
+  ];
+
+  if (isLoading || isLoadingProjects) {
+    return <Loading text="Загрузка данных..." />;
+  }
+
   return (
     <div>
-      <Title level={2}>Мое рабочее время</Title>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+        <Title level={2} style={{ margin: 0 }}>Мое рабочее время</Title>
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          onClick={() => setIsCreateModalOpen(true)}
+        >
+          Добавить запись
+        </Button>
+      </div>
 
-      <Card className={styles.container}>
-        <div className={styles.timeCard}>
-          <div>
+      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+        <Col xs={24} sm={12} md={6}>
+          <Card>
             <Statistic
-              title="Сегодня отработано"
-              value="7:45"
+              title="Сегодня"
+              value={statistics.today}
+              suffix="ч"
               prefix={<ClockCircleOutlined />}
             />
-          </div>
-          <Space>
-            <Button type="primary" icon={<PlayCircleOutlined />}>
-              Начать рабочий день
-            </Button>
-            <Button icon={<PauseCircleOutlined />}>Перерыв</Button>
-          </Space>
-        </div>
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} md={6}>
+          <Card>
+            <Statistic
+              title="На этой неделе"
+              value={statistics.thisWeek}
+              suffix="ч"
+              prefix={<ClockCircleOutlined />}
+            />
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} md={6}>
+          <Card>
+            <Statistic
+              title="В этом месяце"
+              value={statistics.thisMonth}
+              suffix="ч"
+              prefix={<ClockCircleOutlined />}
+            />
+          </Card>
+        </Col>
+        <Col xs={24} sm={12} md={6}>
+          <Card>
+            <Statistic
+              title="Всего"
+              value={statistics.total}
+              suffix="ч"
+              prefix={<ClockCircleOutlined />}
+            />
+          </Card>
+        </Col>
+      </Row>
+
+      <Card title="История записей времени">
+        {timeTracking && timeTracking.length > 0 ? (
+          <Table
+            dataSource={timeTracking}
+            columns={columns}
+            rowKey="id"
+            pagination={{ pageSize: 10 }}
+          />
+        ) : (
+          <Empty description="Нет записей времени. Добавьте первую запись!" />
+        )}
       </Card>
 
-      <Card title="История рабочего времени">
-        <Timeline>
-          <Timeline.Item color="green">
-            <Text strong>09:00</Text> - Начало рабочего дня
-          </Timeline.Item>
-          <Timeline.Item color="blue">
-            <Text strong>12:30</Text> - Обеденный перерыв
-          </Timeline.Item>
-          <Timeline.Item color="blue">
-            <Text strong>13:30</Text> - Возвращение с обеда
-          </Timeline.Item>
-          <Timeline.Item>
-            <Text strong>16:45</Text> - Текущее время
-          </Timeline.Item>
-        </Timeline>
-      </Card>
+      {/* Модальное окно создания записи */}
+      <Modal
+        title="Добавить запись времени"
+        open={isCreateModalOpen}
+        onCancel={() => {
+          setIsCreateModalOpen(false);
+          createForm.resetFields();
+        }}
+        footer={null}
+      >
+        <Form
+          form={createForm}
+          layout="vertical"
+          onFinish={handleCreateRecord}
+          initialValues={{ date: dayjs(), hours: 8 }}
+        >
+          <Form.Item
+            label="Дата"
+            name="date"
+            rules={[{ required: true, message: "Выберите дату" }]}
+          >
+            <DatePicker style={{ width: "100%" }} format="DD.MM.YYYY" />
+          </Form.Item>
+
+          <Form.Item
+            label="Проект"
+            name="projectId"
+            rules={[{ required: true, message: "Выберите проект" }]}
+          >
+            <Select placeholder="Выберите проект">
+              {projects?.map((project) => (
+                <Option key={project.id} value={project.id}>
+                  {project.name}
+                </Option>
+              ))}
+            </Select>
+          </Form.Item>
+
+          <Form.Item
+            label="Количество часов"
+            name="hours"
+            rules={[
+              { required: true, message: "Введите количество часов" },
+              { type: "number", min: 0.5, max: 24, message: "От 0.5 до 24 часов" },
+            ]}
+          >
+            <InputNumber
+              style={{ width: "100%" }}
+              min={0.5}
+              max={24}
+              step={0.5}
+              placeholder="8"
+            />
+          </Form.Item>
+
+          <Form.Item style={{ marginBottom: 0, textAlign: "right" }}>
+            <Button
+              onClick={() => {
+                setIsCreateModalOpen(false);
+                createForm.resetFields();
+              }}
+              style={{ marginRight: 8 }}
+            >
+              Отмена
+            </Button>
+            <Button type="primary" htmlType="submit">
+              Создать
+            </Button>
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* Модальное окно редактирования записи */}
+      <Modal
+        title="Редактировать запись времени"
+        open={isEditModalOpen}
+        onCancel={() => {
+          setIsEditModalOpen(false);
+          setRecordToEdit(null);
+          editForm.resetFields();
+        }}
+        footer={null}
+      >
+        <Form form={editForm} layout="vertical" onFinish={handleUpdateRecord}>
+          <Form.Item
+            label="Дата"
+            name="date"
+            rules={[{ required: true, message: "Выберите дату" }]}
+          >
+            <DatePicker style={{ width: "100%" }} format="DD.MM.YYYY" />
+          </Form.Item>
+
+          <Form.Item
+            label="Количество часов"
+            name="hours"
+            rules={[
+              { required: true, message: "Введите количество часов" },
+              { type: "number", min: 0.5, max: 24, message: "От 0.5 до 24 часов" },
+            ]}
+          >
+            <InputNumber
+              style={{ width: "100%" }}
+              min={0.5}
+              max={24}
+              step={0.5}
+              placeholder="8"
+            />
+          </Form.Item>
+
+          <Form.Item style={{ marginBottom: 0, textAlign: "right" }}>
+            <Button
+              onClick={() => {
+                setIsEditModalOpen(false);
+                setRecordToEdit(null);
+                editForm.resetFields();
+              }}
+              style={{ marginRight: 8 }}
+            >
+              Отмена
+            </Button>
+            <Button type="primary" htmlType="submit">
+              Сохранить
+            </Button>
+          </Form.Item>
+        </Form>
+      </Modal>
     </div>
   );
 };
