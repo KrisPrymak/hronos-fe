@@ -1,8 +1,8 @@
 import { StrictMode } from "react";
 
 import { ConfigProvider } from "antd";
-import { createRoot } from "react-dom/client";
 import ruRU from "antd/locale/ru_RU";
+import { createRoot } from "react-dom/client";
 
 import "./styles/index.scss";
 import "./styles/globals.css";

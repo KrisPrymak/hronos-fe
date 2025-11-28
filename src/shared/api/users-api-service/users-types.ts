@@ -1,5 +1,5 @@
-import type { PageList } from "../types";
 import type { Role } from "../../types/role.enum";
+import type { PageList } from "../types";
 
 export type User = {
   id: string;

@@ -12,9 +12,10 @@ import {
   NotificationOutlined,
 } from "@ant-design/icons";
 
+import type { MenuItem } from "./types";
+
 import { Role } from "@/shared/types/role.enum";
 
-import type { MenuItem } from "./types";
 
 export const SIDEBAR_ITEMS: MenuItem[] = [
   // Доступно всем пользователям (USER, ADMIN, SUPER_ADMIN)

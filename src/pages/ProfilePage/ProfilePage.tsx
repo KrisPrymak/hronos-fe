@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { UserOutlined, UploadOutlined, SaveOutlined } from "@ant-design/icons";
 import {
   Typography,
@@ -18,7 +17,7 @@ const { Title, Text } = Typography;
 const ProfilePage = () => {
   const [form] = Form.useForm();
 
-  const onFinish = (_values: any) => {
+  const onFinish = () => {
     // Профиль обновлен
   };
 

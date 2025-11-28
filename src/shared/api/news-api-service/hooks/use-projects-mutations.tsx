@@ -5,10 +5,11 @@ import { newsApiService } from "../news-api-service";
 import { NEWS_NOTIFICATIONS } from "../news-notifications";
 import { NEWS_KEYS } from "../news-url";
 
+import type { CreateNewsDto, UpdateNewsDto } from "../news-types";
+
 import { getNotificationApi } from "@/shared/helpers/utils/notification-api";
 import { extractErrorMessage } from "@/shared/helpers/utils/notification-helper";
 
-import type { CreateNewsDto, UpdateNewsDto } from "../news-types";
 
 async function createNewsRequest(
   _url: string,

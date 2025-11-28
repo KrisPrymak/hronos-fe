@@ -30,7 +30,6 @@ import { useNavigate } from "react-router-dom";
 import styles from "./admin-page.module.scss";
 
 import type { Department } from "$shared/api/departments-api-service/departments-types";
-import type { Position } from "$shared/api/positions-api-service/positions-types";
 import type {
   User,
   CreateUserDto,
