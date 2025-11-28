@@ -24,8 +24,6 @@ import {
 } from "antd";
 import dayjs from "dayjs";
 
-import styles from "./work-time-page.module.scss";
-
 import { useTimeTrackingQuery } from "@/shared/api/time-tracking-api-service/hooks/use-time-tracking-api";
 import { useTimeTrackingMutations } from "@/shared/api/time-tracking-api-service";
 import { useProjectsQuery } from "@/shared/api/projects-api-service";

@@ -34,6 +34,8 @@ import type {
   CreateUserDto,
   UpdateUserDto,
 } from "$shared/api/users-api-service/users-types";
+import type { Department } from "$shared/api/departments-api-service/departments-types";
+import type { Position } from "$shared/api/positions-api-service/positions-types";
 
 import { useUsersMutations, useUsersQuery, useDepartmentsQuery, usePositionsQuery } from "$shared/api";
 import { Loading } from "$shared/components";
@@ -351,7 +353,7 @@ export const AdminUsersPage = () => {
             rules={[{ required: true, message: "Выберите должность" }]}
           >
             <Select placeholder="Выберите должность">
-              {positions.map((pos) => (
+              {positions?.map((pos) => (
                 <Option key={pos.id} value={pos.id}>
                   {pos.name}
                 </Option>
