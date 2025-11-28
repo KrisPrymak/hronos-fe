@@ -70,11 +70,30 @@
   }
 
   &__menu {
+    border: none;
+    background: transparent;
+
     // Скрываем стрелочку у подменю "Панель администратора"
     :global {
       // Скрываем стрелочку у всех открытых подменю (так как подменю всегда открыто)
       .ant-menu-submenu-open > .ant-menu-submenu-title .ant-menu-submenu-arrow {
         display: none !important;
+      }
+
+      // Убеждаемся что пункты меню видимы
+      .ant-menu-item,
+      .ant-menu-submenu-title,
+      .ant-menu-submenu {
+        color: $text-secondary !important;
+
+        &:hover {
+          color: $text-primary !important;
+        }
+      }
+
+      .ant-menu-item-selected {
+        color: $primary !important;
+        background-color: $primary-light !important;
       }
     }
 
@@ -196,16 +215,26 @@
     position: static !important;
     width: 100% !important;
     height: 100% !important;
+    min-height: 100vh !important;
     border-right: none !important;
     z-index: auto !important;
+    display: flex !important; // Важно! Показываем sidebar в Drawer
+    pointer-events: auto !important;
+
+    * {
+      pointer-events: auto !important;
+    }
 
     &--collapsed {
       width: 100% !important;
+      display: flex !important;
 
       .sidebar__header-title,
       .sidebar__menu-label,
       .sidebar__footer-user-info {
         display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
       }
 
       .sidebar__logout span {
@@ -213,15 +242,58 @@
       }
     }
 
+    .sidebar__header {
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+
     .sidebar__toggle {
-      display: none; // Скрываем кнопку collapse в Drawer
+      display: none !important; // Скрываем кнопку collapse в Drawer
+    }
+
+    .sidebar__menu {
+      // Убеждаемся что меню видимо
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+
+      :global {
+        .ant-menu {
+          background: transparent !important;
+          pointer-events: auto !important;
+        }
+
+        .ant-menu-item,
+        .ant-menu-submenu,
+        .ant-menu-submenu-title {
+          pointer-events: auto !important;
+          cursor: pointer !important;
+        }
+      }
+    }
+
+    .sidebar__content {
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+
+    .sidebar__footer {
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
     }
   }
 }
 
-// Responsive
+// Responsive - скрываем ТОЛЬКО фиксированный sidebar на планшетах и мобильных
 @media (max-width: 991px) {
-  .sidebar {
-    display: none; // Скрываем фиксированный sidebar на планшетах и мобильных
+  .sidebar:not(:global(.ant-drawer-body) .sidebar) {
+    display: none !important; // Скрываем только фиксированный sidebar, не в Drawer
   }
 }

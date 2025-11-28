@@ -6,9 +6,9 @@ import { Outlet } from "react-router-dom";
 
 import { Sidebar } from "./sidebar";
 
-import { Loading } from "$shared/components";
-
 import styles from "./layout.module.scss";
+
+import { Loading } from "$shared/components";
 
 export const Layout = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -47,33 +47,33 @@ export const Layout = () => {
 
       {isMobile && (
         <>
-          <Button
-            type="primary"
-            icon={<MenuOutlined />}
-            onClick={() => setMobileMenuOpen(true)}
-            className={styles.burgerButton}
-          >
-            <span>Меню</span>
-          </Button>
+          {!mobileMenuOpen && (
+            <Button
+              type="primary"
+              icon={<MenuOutlined />}
+              onClick={() => setMobileMenuOpen(true)}
+              className={styles.burgerButton}
+            >
+              <span>Меню</span>
+            </Button>
+          )}
           <Drawer
             placement="left"
             onClose={() => setMobileMenuOpen(false)}
             open={mobileMenuOpen}
             width={280}
-            styles={{ 
-              body: { 
-                padding: 0, 
+            styles={{
+              body: {
+                padding: 0,
                 background: "#fff",
-                height: "100vh",
-                overflow: "auto"
-              } 
+                height: "100%",
+                overflow: "visible",
+              },
             }}
+            style={{ zIndex: 1100 }}
           >
-            <div onClick={handleMenuClick}>
-              <Sidebar
-                collapsed={false}
-                onCollapseChange={() => {}}
-              />
+            <div onClick={handleMenuClick} className={styles.drawerContent}>
+              <Sidebar collapsed={false} onCollapseChange={() => {}} />
             </div>
           </Drawer>
         </>
