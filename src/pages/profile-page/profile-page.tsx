@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { UserOutlined, SaveOutlined, UploadOutlined } from "@ant-design/icons";
 import {
+  App,
   Typography,
   Card,
   Avatar,
@@ -13,7 +14,6 @@ import {
   Divider,
   Select,
   Upload,
-  message,
 } from "antd";
 
 import styles from "./profile-page.module.scss";
@@ -33,6 +33,7 @@ const { Title, Text } = Typography;
 const { Option } = Select;
 
 export const ProfilePage = () => {
+  const { message } = App.useApp();
   const [form] = Form.useForm();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);

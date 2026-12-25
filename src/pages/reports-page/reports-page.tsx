@@ -3,7 +3,7 @@ import {
   ProjectOutlined,
   CommentOutlined,
 } from "@ant-design/icons";
-import { Alert, Typography, Button, message } from "antd";
+import { Alert, App, Typography, Button } from "antd";
 import { Link } from "react-router-dom";
 
 import { downloadPdf } from "./download-pdf";
@@ -22,6 +22,7 @@ const { Title } = Typography;
 type ReportType = "users" | "projects" | "feedback";
 
 export const ReportsPage = () => {
+  const { message } = App.useApp();
   const { usersJson, isLoading: usersLoading, error: usersError } = useUsersJsonQuery();
   const { projectsJson, isLoading: projectsLoading, error: projectsError } = useProjectsJsonQuery();
   const { feedbackJson, isLoading: feedbackLoading, error: feedbackError } = useFeedbackJsonQuery();
