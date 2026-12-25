@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { App as AntApp } from "antd";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
+import { AuthLayout } from "./components/auth-layout";
 import { Layout } from "./components/layout";
 import { ProtectedRoute } from "./components/protected-route";
 import { RoleProtectedRoute } from "./components/role-protected-route";
@@ -42,10 +43,12 @@ function AppContent() {
   return (
     <Router>
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route element={<AuthLayout />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+        </Route>
 
         <Route
           path="/"

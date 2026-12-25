@@ -11,6 +11,7 @@ import classNames from "classnames";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { SIDEBAR_ITEMS } from "./sidebar/model";
+import { ThemeToggle } from "./theme-toggle";
 
 import styles from "./sidebar/sidebar.module.scss";
 
@@ -181,6 +182,7 @@ export const Sidebar = ({
       </div>
 
       <div className={styles.sidebarFooter}>
+        <ThemeToggle iconOnly={isCollapsed} />
         {!isCollapsed && (
           <div className={styles.sidebarFooterUser}>
             <Avatar
