@@ -244,6 +244,7 @@ export const WorkTimePage = () => {
         <Button
           type="primary"
           icon={<PlusOutlined />}
+          aria-label="Добавить запись"
           disabled={Boolean(projectsError)}
           onClick={() => setIsCreateModalOpen(true)}
         >
@@ -345,7 +346,7 @@ export const WorkTimePage = () => {
             name="projectId"
             rules={[{ required: true, message: "Выберите проект" }]}
           >
-            <Select placeholder="Выберите проект">
+            <Select showSearch optionFilterProp="children" placeholder="Выберите проект">
               {projects?.map((project) => (
                 <Option key={project.id} value={project.id}>
                   {project.name}
