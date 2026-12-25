@@ -3,7 +3,7 @@ import {
   ProjectOutlined,
   CommentOutlined,
 } from "@ant-design/icons";
-import { Alert, App, Typography, Button } from "antd";
+import { Alert, App, Typography, Button, Card, Space } from "antd";
 import { Link } from "react-router-dom";
 
 import { downloadPdf } from "./download-pdf";
@@ -105,17 +105,17 @@ export const ReportsPage = () => {
       {
         type: "users",
         title: "Сотрудники",
-        icon: <UsergroupAddOutlined />,
+        icon: <UsergroupAddOutlined aria-hidden="true" />,
       },
       {
         type: "projects",
         title: "Проекты",
-        icon: <ProjectOutlined />,
+        icon: <ProjectOutlined aria-hidden="true" />,
       },
       {
         type: "feedback",
-        title: "Фидбек",
-        icon: <CommentOutlined />,
+        title: "Отзывы",
+        icon: <CommentOutlined aria-hidden="true" />,
       },
     ];
 
@@ -127,8 +127,7 @@ export const ReportsPage = () => {
 
       <div className={styles.descriptionText}>
         <p>
-          Выгрузите необходимый вам отчет. Если нужного отчета нет, пожалуйста,
-          запросите его во вкладке <Link to="/feedback">Обратная связь</Link>.
+          Если нужного отчёта нет, запросите его через <Link to="/feedback">обратную связь</Link>.
         </p>
       </div>
 
@@ -139,41 +138,48 @@ export const ReportsPage = () => {
           Доступные отчеты
         </Title>
 
-        {reports.filter(({ type }) => reportState[type].error).map((report) => (
-          <Alert key={report.type} type="error" showIcon message={`Не удалось загрузить отчет «${report.title}»`} />
-        ))}
-
         <div className={styles.reportsGrid}>
-          {reports.map((report) => (
-            <Button
-              key={report.type}
-              type="default"
-              size="large"
-              icon={report.icon}
-              loading={reportState[report.type].loading}
-              disabled={!reportState[report.type].data}
-              className={styles.reportButton}
-              onClick={() => downloadReportJSON(report.type)}
-            >
-              {report.title} JSON
-            </Button>
-          ))}
-        </div>
-        <div className={styles.reportsGrid}>
-          {reports.map((report) => (
-            <Button
-              key={report.type}
-              type="default"
-              size="large"
-              icon={report.icon}
-              loading={reportState[report.type].loading}
-              disabled={!reportState[report.type].data}
-              className={styles.reportButton}
-              onClick={() => downloadReportPDF(report.type)}
-            >
-              {report.title} PDF
-            </Button>
-          ))}
+          {reports.map(({ type, title, icon }) => {
+            const { data, error, loading } = reportState[type];
+            return (
+              <Card
+                key={type}
+                size="small"
+                title={<Space>{icon}{title}</Space>}
+                role="group"
+                aria-label={title}
+              >
+                {error && (
+                  <Alert
+                    type="error"
+                    showIcon
+                    message={`Не удалось загрузить отчет «${title}»`}
+                    className={styles.reportError}
+                  />
+                )}
+                <div className={styles.reportFormats}>
+                  <Button
+                    size="large"
+                    aria-label={`${title} JSON`}
+                    loading={loading}
+                    disabled={!data}
+                    onClick={() => downloadReportJSON(type)}
+                  >
+                    JSON
+                  </Button>
+                  <Button
+                    size="large"
+                    aria-label={`${title} PDF`}
+                    loading={loading}
+                    disabled={!data}
+                    onClick={() => void downloadReportPDF(type)}
+                  >
+                    PDF
+                  </Button>
+                </div>
+              </Card>
+            );
+          })}
         </div>
       </div>
     </div>
