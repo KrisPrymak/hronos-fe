@@ -127,10 +127,13 @@ export const AdminDepartmentsPage = () => {
               <Card
                 hoverable
                 actions={[
-                  <EditOutlined
+                  <Button
                     key="edit"
+                    type="text"
+                    icon={<EditOutlined aria-hidden="true" />}
+                    aria-label={`Редактировать «${department.name}»`}
+                    className={styles.cardAction}
                     onClick={() => handleEditClick(department)}
-                    className={styles.editIcon}
                   />,
                   <Popconfirm
                     key="delete"
@@ -140,7 +143,13 @@ export const AdminDepartmentsPage = () => {
                     okText="Удалить"
                     cancelText="Отмена"
                   >
-                    <DeleteOutlined className={styles.deleteIcon} />
+                    <Button
+                      type="text"
+                      danger
+                      icon={<DeleteOutlined aria-hidden="true" />}
+                      aria-label={`Удалить «${department.name}»`}
+                      className={styles.cardAction}
+                    />
                   </Popconfirm>,
                 ]}
                 className={styles.userCard}

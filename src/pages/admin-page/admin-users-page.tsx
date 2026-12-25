@@ -207,10 +207,13 @@ export const AdminUsersPage = () => {
               <Card
                 hoverable
                 actions={[
-                  <EditOutlined
+                  <Button
                     key="edit"
+                    type="text"
+                    icon={<EditOutlined aria-hidden="true" />}
+                    aria-label={`Редактировать «${user.name}»`}
+                    className={styles.cardAction}
                     onClick={() => handleEditClick(user)}
-                    className={styles.editIcon}
                   />,
                   <Popconfirm
                     key="delete"
@@ -221,7 +224,13 @@ export const AdminUsersPage = () => {
                     cancelText="Отмена"
                     okButtonProps={{ danger: true }}
                   >
-                    <DeleteOutlined className={styles.deleteIcon} />
+                    <Button
+                      type="text"
+                      danger
+                      icon={<DeleteOutlined aria-hidden="true" />}
+                      aria-label={`Архивировать «${user.name}»`}
+                      className={styles.cardAction}
+                    />
                   </Popconfirm>,
                 ]}
                 className={styles.userCard}
