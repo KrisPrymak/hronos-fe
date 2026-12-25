@@ -50,8 +50,12 @@ class UsersApiService extends BaseApiService {
 
     formData.append("name", user.name);
     formData.append("email", user.email);
+    formData.append("password", user.password);
     formData.append("departmentId", user.departmentId);
     formData.append("positionId", user.positionId);
+    if (user.role) {
+      formData.append("role", user.role);
+    }
 
     if (user.file) {
       formData.append("file", user.file);
