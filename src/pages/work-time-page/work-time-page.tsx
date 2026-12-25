@@ -25,6 +25,8 @@ import {
 } from "antd";
 import dayjs from "dayjs";
 
+import styles from "./work-time-page.module.scss";
+
 import type { TimeTracking } from "@/shared/api/time-tracking-api-service/time-tracking-types";
 import type { ColumnsType } from "antd/es/table";
 import type { Dayjs } from "dayjs";
@@ -230,14 +232,7 @@ export const WorkTimePage = () => {
 
   return (
     <div>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 24,
-        }}
-      >
+      <div className={styles.pageHeader}>
         <Title level={2} style={{ margin: 0 }}>
           Мое рабочее время
         </Title>
@@ -257,7 +252,7 @@ export const WorkTimePage = () => {
       )}
 
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col xs={24} sm={12} md={6}>
+        <Col xs={24} sm={12} lg={6}>
           <Card>
             <Statistic
               title="Сегодня"
@@ -268,7 +263,7 @@ export const WorkTimePage = () => {
             />
           </Card>
         </Col>
-        <Col xs={24} sm={12} md={6}>
+        <Col xs={24} sm={12} lg={6}>
           <Card>
             <Statistic
               title="На этой неделе"
@@ -279,7 +274,7 @@ export const WorkTimePage = () => {
             />
           </Card>
         </Col>
-        <Col xs={24} sm={12} md={6}>
+        <Col xs={24} sm={12} lg={6}>
           <Card>
             <Statistic
               title="В этом месяце"
@@ -290,7 +285,7 @@ export const WorkTimePage = () => {
             />
           </Card>
         </Col>
-        <Col xs={24} sm={12} md={6}>
+        <Col xs={24} sm={12} lg={6}>
           <Card>
             <Statistic
               title="Всего"
@@ -309,7 +304,7 @@ export const WorkTimePage = () => {
             dataSource={timeTracking}
             columns={columns}
             rowKey="id"
-            pagination={{ pageSize: 10 }}
+            pagination={{ pageSize: 10, responsive: true }}
             scroll={{ x: "max-content" }}
           />
         ) : (

@@ -175,7 +175,7 @@ export const ProfilePage = () => {
     <div>
       <Title level={2}>Личный кабинет</Title>
 
-      <Row gutter={24} className={styles.profileContainer}>
+      <Row gutter={[24, 16]}>
         <Col xs={24} md={8}>
           <Card>
             <div className={styles.avatarSection}>
@@ -237,7 +237,7 @@ export const ProfilePage = () => {
               </div>
 
               <Row gutter={16} className={styles.workFields}>
-                <Col span={12}>
+                <Col xs={24} lg={12}>
                   <Form.Item
                     label="Должность"
                     name="positionId"
@@ -258,7 +258,7 @@ export const ProfilePage = () => {
                     </Select>
                   </Form.Item>
                 </Col>
-                <Col span={12}>
+                <Col xs={24} lg={12}>
                   <Form.Item
                     label="Отдел"
                     name="departmentId"

@@ -68,7 +68,7 @@ export const ProjectsPage = () => {
       {projects && projects.length > 0 ? (
         <Row gutter={[16, 16]}>
           {projects?.map((project) => (
-            <Col key={project.id} xs={24} md={8}>
+            <Col key={project.id} xs={24} sm={12} xl={8}>
               <Card
                 title={project.name}
                 extra={<ProjectOutlined />}

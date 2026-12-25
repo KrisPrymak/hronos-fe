@@ -1,7 +1,12 @@
 @import "../../styles/variables.scss";
 
 .project-card {
-  height: 220px;
+  height: 100%;
+
+  :global(.ant-card-head-title) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   transition: all 0.3s ease;
 
   &:hover {

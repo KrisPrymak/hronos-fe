@@ -219,3 +219,33 @@
     }
   }
 }
+
+.admin-page {
+  padding: clamp(0px, calc((100vw - 400px) / 12), 20px);
+
+  > .header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .header-left {
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+
+  .back-button {
+    height: auto;
+    max-width: 100%;
+    padding-inline: 8px;
+    white-space: normal;
+    text-align: start;
+  }
+
+  :global(.ant-card-meta-title) {
+    white-space: normal;
+  }
+}

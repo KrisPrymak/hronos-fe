@@ -23,3 +23,21 @@ code {
   font-family:
     source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
 }
+
+// Keep input text readable when the on-screen keyboard opens.
+@media (pointer: coarse) {
+  input.ant-input,
+  textarea.ant-input,
+  .ant-input-number-input,
+  .ant-picker-input > input,
+  .ant-select-selection-search-input {
+    font-size: 16px;
+  }
+}
+
+@media (max-height: 480px) {
+  .ant-modal:not(.ant-modal-centered .ant-modal) {
+    top: 12px;
+    padding-bottom: 12px;
+  }
+}
