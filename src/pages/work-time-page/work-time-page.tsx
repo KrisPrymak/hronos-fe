@@ -36,6 +36,21 @@ import { Loading } from "@/shared/components";
 const { Title } = Typography;
 const { Option } = Select;
 
+const { format: formatHours } = new Intl.NumberFormat("ru-RU", {
+  maximumFractionDigits: 2,
+});
+const MIN_HOURS = 0.01;
+const MAX_HOURS = 24;
+const hoursRules = [
+  { required: true, message: "Введите количество часов" },
+  {
+    type: "number" as const,
+    min: MIN_HOURS,
+    max: MAX_HOURS,
+    message: "От 0,01 до 24 часов",
+  },
+];
+
 export const WorkTimePage = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -99,7 +114,7 @@ export const WorkTimePage = () => {
     setRecordToEdit(record);
     editForm.setFieldsValue({
       date: dayjs(record.date),
-      hours: record.hours,
+      hours: Number(record.hours),
     });
     setIsEditModalOpen(true);
   };
@@ -151,7 +166,7 @@ export const WorkTimePage = () => {
       render: (hours: number) => {
         // Конвертируем в число и отображаем без десятичных, если целое
         const numHours = Number(hours) || 0;
-        return `${Number.isInteger(numHours) ? numHours : numHours.toFixed(1)} ч`;
+        return `${formatHours(numHours)} ч`;
       },
       responsive: ["xs", "sm", "md", "lg", "xl"],
     },
@@ -212,8 +227,8 @@ export const WorkTimePage = () => {
           <Card>
             <Statistic
               title="Сегодня"
-              value={Math.round(statistics.today)}
-              precision={0}
+              value={statistics.today}
+              formatter={(value) => formatHours(Number(value))}
               suffix="ч"
               prefix={<ClockCircleOutlined />}
             />
@@ -223,8 +238,8 @@ export const WorkTimePage = () => {
           <Card>
             <Statistic
               title="На этой неделе"
-              value={Math.round(statistics.thisWeek)}
-              precision={0}
+              value={statistics.thisWeek}
+              formatter={(value) => formatHours(Number(value))}
               suffix="ч"
               prefix={<ClockCircleOutlined />}
             />
@@ -234,8 +249,8 @@ export const WorkTimePage = () => {
           <Card>
             <Statistic
               title="В этом месяце"
-              value={Math.round(statistics.thisMonth)}
-              precision={0}
+              value={statistics.thisMonth}
+              formatter={(value) => formatHours(Number(value))}
               suffix="ч"
               prefix={<ClockCircleOutlined />}
             />
@@ -245,8 +260,8 @@ export const WorkTimePage = () => {
           <Card>
             <Statistic
               title="Всего"
-              value={Math.round(statistics.total)}
-              precision={0}
+              value={statistics.total}
+              formatter={(value) => formatHours(Number(value))}
               suffix="ч"
               prefix={<ClockCircleOutlined />}
             />
@@ -309,31 +324,15 @@ export const WorkTimePage = () => {
           <Form.Item
             label="Количество часов"
             name="hours"
-            rules={[
-              { required: true, message: "Введите количество часов" },
-              {
-                type: "number",
-                min: 1,
-                max: 23,
-                message: "От 1 до 23 часов",
-              },
-              {
-                validator: (_, value) => {
-                  if (value && !Number.isInteger(value)) {
-                    return Promise.reject(new Error("Только целые числа"));
-                  }
-                  return Promise.resolve();
-                },
-              },
-            ]}
+            rules={hoursRules}
           >
             <InputNumber
               style={{ width: "100%" }}
-              min={1}
-              max={23}
-              step={1}
+              min={MIN_HOURS}
+              max={MAX_HOURS}
+              step={0.01}
               placeholder="8"
-              precision={0}
+              precision={2}
             />
           </Form.Item>
 
@@ -377,31 +376,15 @@ export const WorkTimePage = () => {
           <Form.Item
             label="Количество часов"
             name="hours"
-            rules={[
-              { required: true, message: "Введите количество часов" },
-              {
-                type: "number",
-                min: 1,
-                max: 23,
-                message: "От 1 до 23 часов",
-              },
-              {
-                validator: (_, value) => {
-                  if (value && !Number.isInteger(value)) {
-                    return Promise.reject(new Error("Только целые числа"));
-                  }
-                  return Promise.resolve();
-                },
-              },
-            ]}
+            rules={hoursRules}
           >
             <InputNumber
               style={{ width: "100%" }}
-              min={1}
-              max={23}
-              step={1}
+              min={MIN_HOURS}
+              max={MAX_HOURS}
+              step={0.01}
               placeholder="8"
-              precision={0}
+              precision={2}
             />
           </Form.Item>
 
