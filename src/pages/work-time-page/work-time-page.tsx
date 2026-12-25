@@ -53,7 +53,7 @@ export const WorkTimePage = () => {
 
     const now = dayjs();
     const today = now.startOf("day");
-    const weekStart = now.startOf("week");
+    const weekStart = now.locale("ru").startOf("week");
     const monthStart = now.startOf("month");
 
     const stats = timeTracking.reduce(
@@ -65,10 +65,10 @@ export const WorkTimePage = () => {
         if (recordDate.isSame(today, "day")) {
           acc.today += hours;
         }
-        if (recordDate.isAfter(weekStart)) {
+        if (!recordDate.isBefore(weekStart, "day") && !recordDate.isAfter(today, "day")) {
           acc.thisWeek += hours;
         }
-        if (recordDate.isAfter(monthStart)) {
+        if (!recordDate.isBefore(monthStart, "day") && !recordDate.isAfter(today, "day")) {
           acc.thisMonth += hours;
         }
         acc.total += hours;
