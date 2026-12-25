@@ -6,6 +6,7 @@ import {
 import { Alert, Typography, Button, message } from "antd";
 import { Link } from "react-router-dom";
 
+import { TimeReport } from "./time-report";
 import { downloadPdf } from "./download-pdf";
 import styles from "./reports-page.module.scss";
 
@@ -128,6 +129,8 @@ export const ReportsPage = () => {
           запросите его во вкладке <Link to="/feedback">Обратная связь</Link>.
         </p>
       </div>
+
+      <TimeReport />
 
       <div className={styles.reportsSection}>
         <Title level={3} className={styles.sectionTitle}>

@@ -1,6 +1,6 @@
 import { BaseApiService } from "../base-api-service/base-api-service";
 
-import type { FeedbackReportRow, ProjectReportRow, UserReportRow } from "./reports-types";
+import type { FeedbackReportRow, ProjectReportRow, TimeReportRow, UserReportRow } from "./reports-types";
 
 import { REPORTS_URL } from "./reports-url";
 
@@ -28,6 +28,11 @@ class ReportsApiService extends BaseApiService {
   getFeedbackJson() {
     return this.get<FeedbackReportRow[]>(REPORTS_URL.feedbackJson);
   }
+
+  getTimeReport(from: string, to: string) {
+    return this.get<TimeReportRow[]>(REPORTS_URL.timeReport, { from, to });
+  }
+
 }
 
 export const reportsApiService = new ReportsApiService();

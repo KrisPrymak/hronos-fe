@@ -1,4 +1,5 @@
 export const REPORTS_URL = {
+  timeReport: "/reports/time-tracking/json",
   usersCsv: "/reports/users/csv",
   projectsCsv: "/reports/projects/csv",
   feedbackCsv: "/reports/feedback/csv",
