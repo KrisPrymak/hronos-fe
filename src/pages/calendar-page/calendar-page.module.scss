@@ -1,31 +1,24 @@
-@import "../../styles/variables.scss";
-
 .calendarContainer {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+  align-items: start;
   gap: 16px;
+  container: calendar / inline-size;
 }
 
 .calendarSection {
-  flex: 1;
+  min-width: 0;
 }
 
 .eventsCard {
-  width: 300px;
+  min-width: 0;
 }
 
-.eventList {
-  list-style: none;
-  padding: 0;
+.selectedHoliday {
   margin: 0;
-}
-
-.eventItem {
-  padding: 8px 0;
-  border-bottom: 1px solid var(--border-color);
-
-  &:last-child {
-    border-bottom: none;
-  }
+  padding: 8px 12px;
+  color: var(--text-primary);
+  background: var(--card-background);
 }
 
 .eventTitle {
@@ -36,4 +29,35 @@
 .eventDate {
   color: var(--text-muted);
   font-size: 12px;
+}
+
+@container calendar (width < 700px) {
+  .calendarSection,
+  .eventsCard {
+    grid-column: 1 / -1;
+  }
+}
+
+@container calendar (width < 480px) {
+  .calendarSection :global(.ant-picker-calendar-header) {
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .calendarSection :global(.ant-picker-calendar-date) {
+    margin-inline: 1px;
+    padding-inline: 2px;
+  }
+
+  .calendarSection :global(.ant-picker-calendar-date-content) {
+    height: 24px;
+  }
+
+  .holiday :global(.ant-badge-status-text) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }

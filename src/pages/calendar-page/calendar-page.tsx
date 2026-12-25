@@ -16,7 +16,8 @@ dayjs.locale("ru");
 const { Title } = Typography;
 
 export const CalendarPage = () => {
-  const [selectedYear, setSelectedYear] = useState(dayjs().year());
+  const [selectedDate, setSelectedDate] = useState(() => dayjs());
+  const selectedYear = selectedDate.year();
   const { holidays, isLoading, error } = useHolidaysQuery(selectedYear);
 
   const holidayMap = useMemo(() => {
@@ -27,41 +28,18 @@ export const CalendarPage = () => {
     return map;
   }, [holidays]);
 
-  const getListData = (value: Dayjs) => {
-    const dateStr = value.format("YYYY-MM-DD");
-    const listData = [];
+  const selectedHoliday = holidayMap.get(selectedDate.format("YYYY-MM-DD"));
 
-    if (holidayMap.has(dateStr)) {
-      listData.push({
-        type: "error",
-        content: holidayMap.get(dateStr)!,
-      });
-    }
-
-    return listData;
-  };
-
-  const dateCellRender: CalendarProps<Dayjs>["dateCellRender"] = (value) => {
-    const listData = getListData(value);
-    return (
-      <ul className={styles.eventList}>
-        {listData.map((item, index) => (
-          <li key={index}>
-            <Badge
-              status={
-                item.type as
-                  | "success"
-                  | "processing"
-                  | "default"
-                  | "error"
-                  | "warning"
-              }
-              text={item.content}
-            />
-          </li>
-        ))}
-      </ul>
-    );
+  const dateCellRender: CalendarProps<Dayjs>["cellRender"] = (value, { type }) => {
+    const holiday = type === "date" && holidayMap.get(value.format("YYYY-MM-DD"));
+    return holiday ? (
+      <Badge
+        className={styles.holiday}
+        status="error"
+        text={holiday}
+        title={holiday}
+      />
+    ) : null;
   };
 
   const upcomingHolidays = useMemo(() => {
@@ -81,29 +59,11 @@ export const CalendarPage = () => {
       }));
   }, [holidays]);
 
-  const handlePanelChange = (value: Dayjs) => {
-    const year = value.year();
-    if (year !== selectedYear) {
-      setSelectedYear(year);
-    }
-  };
-
-  if (isLoading) {
-    return (
-      <div>
-        <Title level={2}>Производственный календарь</Title>
-        <div style={{ textAlign: "center", padding: "50px" }}>
-          <Spin size="large" tip="Загрузка праздников..." />
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div>
       <Title level={2}>Производственный календарь</Title>
 
-      {error && (
+      {!isLoading && error && (
         <Alert
           message="Внимание"
           description="Не удалось загрузить данные о праздниках из внешнего API. Отображаются базовые российские праздники."
@@ -114,7 +74,7 @@ export const CalendarPage = () => {
         />
       )}
 
-      {!holidays || holidays.length === 0 ? (
+      {!isLoading && (!holidays || holidays.length === 0) ? (
         <Alert
           message="Данные недоступны"
           description="Не удалось загрузить информацию о праздниках. Пожалуйста, попробуйте позже."
@@ -126,10 +86,18 @@ export const CalendarPage = () => {
 
       <div className={styles.calendarContainer}>
         <div className={styles.calendarSection}>
-          <Calendar
-            dateCellRender={dateCellRender}
-            onPanelChange={handlePanelChange}
-          />
+          <Spin spinning={isLoading} tip="Загрузка праздников...">
+            <Calendar
+              value={selectedDate}
+              cellRender={dateCellRender}
+              onChange={setSelectedDate}
+            />
+            {selectedHoliday && (
+              <p className={styles.selectedHoliday} role="status">
+                {selectedDate.format("DD.MM.YYYY")} — {selectedHoliday}
+              </p>
+            )}
+          </Spin>
         </div>
 
         <Card title="Ближайшие праздники" className={styles.eventsCard}>
