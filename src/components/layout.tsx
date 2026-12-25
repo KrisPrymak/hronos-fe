@@ -51,10 +51,11 @@ export const Layout = () => {
             <Button
               type="primary"
               icon={<MenuOutlined />}
+              aria-label="Меню"
               onClick={() => setMobileMenuOpen(true)}
               className={styles.burgerButton}
             >
-              <span>Меню</span>
+              <span className={styles.burgerLabel}>Меню</span>
             </Button>
           )}
           <Drawer
