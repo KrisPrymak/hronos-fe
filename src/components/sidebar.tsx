@@ -15,8 +15,8 @@ import { ThemeToggle } from "./theme-toggle";
 
 import styles from "./sidebar/sidebar.module.scss";
 
-import type { MenuProps } from "antd";
 import type { MenuItem } from "./sidebar/model/types";
+import type { MenuProps } from "antd";
 
 import { BaseUrl } from "@/shared/api/base-url";
 import { useUserByIdQuery } from "@/shared/api/users-api-service";
