@@ -1,4 +1,4 @@
-import { Suspense, useState, useEffect } from "react";
+import { Suspense, useState, useEffect, useId } from "react";
 
 import { MenuOutlined } from "@ant-design/icons";
 import { Button, Drawer } from "antd";
@@ -14,6 +14,7 @@ export const Layout = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const menuTitleId = useId();
 
   useEffect(() => {
     const checkIfMobile = () => {
@@ -30,10 +31,7 @@ export const Layout = () => {
   const sidebarWidth = sidebarCollapsed ? 80 : 280;
 
   const handleMenuClick = () => {
-    // Закрываем мобильное меню после клика на пункт
-    if (isMobile) {
-      setMobileMenuOpen(false);
-    }
+    setMobileMenuOpen(false);
   };
 
   return (
@@ -47,35 +45,28 @@ export const Layout = () => {
 
       {isMobile && (
         <>
-          {!mobileMenuOpen && (
-            <Button
-              type="primary"
-              icon={<MenuOutlined />}
-              aria-label="Меню"
-              onClick={() => setMobileMenuOpen(true)}
-              className={styles.burgerButton}
-            >
-              <span className={styles.burgerLabel}>Меню</span>
-            </Button>
-          )}
+          <Button
+            type="primary"
+            icon={<MenuOutlined />}
+            aria-label="Меню"
+            aria-expanded={mobileMenuOpen}
+            aria-haspopup="dialog"
+            onClick={() => setMobileMenuOpen(true)}
+            className={styles.burgerButton}
+          >
+            <span className={styles.burgerLabel}>Меню</span>
+          </Button>
           <Drawer
+            title={<span id={menuTitleId}>Навигация</span>}
+            aria-labelledby={menuTitleId}
             placement="left"
-            onClose={() => setMobileMenuOpen(false)}
+            onClose={handleMenuClick}
             open={mobileMenuOpen}
             width={280}
-            styles={{
-              body: {
-                padding: 0,
-                background: "#fff",
-                height: "100%",
-                overflow: "visible",
-              },
-            }}
-            style={{ zIndex: 1100 }}
+            classNames={{ body: styles.drawerBody }}
+            zIndex={1100}
           >
-            <div onClick={handleMenuClick} className={styles.drawerContent}>
-              <Sidebar collapsed={false} onCollapseChange={() => {}} />
-            </div>
+            <Sidebar onNavigate={handleMenuClick} />
           </Drawer>
         </>
       )}

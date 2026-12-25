@@ -26,11 +26,13 @@ import { Role } from "@/shared/types/role.enum";
 interface SidebarProps {
   collapsed?: boolean;
   onCollapseChange?: (collapsed: boolean) => void;
+  onNavigate?: () => void;
 }
 
 export const Sidebar = ({
   collapsed = false,
   onCollapseChange,
+  onNavigate,
 }: SidebarProps) => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -64,8 +66,9 @@ export const Sidebar = ({
     return name.substring(0, 2).toUpperCase();
   };
 
-  const handleMenuClick = (info: { key: string; keyPath: string[] }) => {
-    navigate(info.key);
+  const navigateFromSidebar = (path: string) => {
+    navigate(path);
+    onNavigate?.();
   };
 
   const handleToggleCollapse = () => {
@@ -120,7 +123,7 @@ export const Sidebar = ({
               <span
                 onClick={(e) => {
                   e.stopPropagation();
-                  navigate(item.key);
+                  navigateFromSidebar(item.key);
                 }}
                 style={{ cursor: "pointer", width: "100%" }}
               >
@@ -140,7 +143,7 @@ export const Sidebar = ({
 
   const handleLogout = () => {
     clearAuthTokens();
-    navigate("/login");
+    navigateFromSidebar("/login");
   };
 
   return (
@@ -153,12 +156,15 @@ export const Sidebar = ({
         {!isCollapsed && (
           <h3 className={styles.sidebarHeaderTitle}>Корпоративная система</h3>
         )}
-        <Button
-          type="text"
-          icon={isCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-          onClick={handleToggleCollapse}
-          className={styles.sidebarToggle}
-        />
+        {onCollapseChange && (
+          <Button
+            type="text"
+            icon={isCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+            aria-label={isCollapsed ? "Развернуть меню" : "Свернуть меню"}
+            onClick={handleToggleCollapse}
+            className={styles.sidebarToggle}
+          />
+        )}
       </div>
 
       <div className={styles.sidebarContent}>
@@ -168,7 +174,7 @@ export const Sidebar = ({
           openKeys={["/admin"]}
           inlineCollapsed={isCollapsed}
           items={buildMenuItems(SIDEBAR_ITEMS)}
-          onClick={handleMenuClick}
+          onClick={({ key }) => navigateFromSidebar(key)}
           onOpenChange={() => {}} // Предотвращаем закрытие подменю
           className={styles.sidebarMenu}
         />

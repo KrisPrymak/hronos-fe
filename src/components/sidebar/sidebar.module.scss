@@ -65,6 +65,7 @@
 
   &__content {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     padding: 16px 0;
   }
@@ -209,91 +210,9 @@
   }
 }
 
-// В Drawer сайдбар должен быть полностью видимым
-:global(.ant-drawer-body) {
-  .sidebar {
-    position: static !important;
-    width: 100% !important;
-    height: 100% !important;
-    min-height: 100vh !important;
-    border-right: none !important;
-    z-index: auto !important;
-    display: flex !important; // Важно! Показываем sidebar в Drawer
-    pointer-events: auto !important;
-
-    * {
-      pointer-events: auto !important;
-    }
-
-    &--collapsed {
-      width: 100% !important;
-      display: flex !important;
-
-      .sidebar__header-title,
-      .sidebar__menu-label,
-      .sidebar__footer-user-info {
-        display: block !important;
-        visibility: visible !important;
-        opacity: 1 !important;
-      }
-
-      .sidebar__logout span {
-        display: inline !important;
-      }
-    }
-
-    .sidebar__header {
-      display: flex !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-      pointer-events: auto !important;
-    }
-
-    .sidebar__toggle {
-      display: none !important; // Скрываем кнопку collapse в Drawer
-    }
-
-    .sidebar__menu {
-      // Убеждаемся что меню видимо
-      display: block !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-      pointer-events: auto !important;
-
-      :global {
-        .ant-menu {
-          background: transparent !important;
-          pointer-events: auto !important;
-        }
-
-        .ant-menu-item,
-        .ant-menu-submenu,
-        .ant-menu-submenu-title {
-          pointer-events: auto !important;
-          cursor: pointer !important;
-        }
-      }
-    }
-
-    .sidebar__content {
-      display: block !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-      pointer-events: auto !important;
-    }
-
-    .sidebar__footer {
-      display: flex !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-      pointer-events: auto !important;
-    }
-  }
-}
-
-// Responsive - скрываем ТОЛЬКО фиксированный sidebar на планшетах и мобильных
-@media (max-width: 991px) {
-  .sidebar:not(:global(.ant-drawer-body) .sidebar) {
-    display: none !important; // Скрываем только фиксированный sidebar, не в Drawer
-  }
+:global(.ant-drawer-body) .sidebar {
+  position: static;
+  width: 100%;
+  height: 100%;
+  border-right: 0;
 }
