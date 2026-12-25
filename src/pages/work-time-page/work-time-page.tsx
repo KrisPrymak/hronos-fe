@@ -30,7 +30,7 @@ import type { Dayjs } from "dayjs";
 
 import { useProjectsQuery } from "@/shared/api/projects-api-service";
 import { useTimeTrackingMutations } from "@/shared/api/time-tracking-api-service";
-import { useTimeTrackingQuery } from "@/shared/api/time-tracking-api-service/hooks/use-time-tracking-api";
+import { useMyTimeTrackingQuery } from "@/shared/api/time-tracking-api-service/hooks/use-time-tracking-api";
 import { Loading } from "@/shared/components";
 
 const { Title } = Typography;
@@ -43,7 +43,7 @@ export const WorkTimePage = () => {
   const [createForm] = Form.useForm();
   const [editForm] = Form.useForm();
 
-  const { timeTracking, isLoading } = useTimeTrackingQuery();
+  const { timeTracking, isLoading } = useMyTimeTrackingQuery();
   const { createTimeTracking, updateTimeTracking, deleteTimeTracking } =
     useTimeTrackingMutations();
   const { projects, isLoading: isLoadingProjects } = useProjectsQuery();

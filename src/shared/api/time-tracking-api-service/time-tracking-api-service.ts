@@ -9,8 +9,8 @@ import type {
 } from "./time-tracking-types";
 
 class TimeTrackingApiService extends BaseApiService {
-  async getTimeTracking() {
-    return this.get<TimeTracking[]>(TIME_TRACKING_URL.timeTracking);
+  async getMyTimeTracking() {
+    return this.get<TimeTracking[]>(TIME_TRACKING_URL.myTimeTracking);
   }
 
   async getTimeTrackingByUserId(userId: number) {

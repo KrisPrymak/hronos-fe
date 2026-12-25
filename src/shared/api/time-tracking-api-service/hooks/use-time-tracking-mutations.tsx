@@ -10,6 +10,7 @@ import type {
   UpdateTimeTrackingDto,
 } from "../time-tracking-types";
 
+import { getUserId } from "@/shared/helpers/utils/get-auth-token";
 import {
   showSuccessNotification,
   showErrorNotification,
@@ -39,6 +40,7 @@ async function deleteTimeTrackingRequest(
 
 export const useTimeTrackingMutations = () => {
   const { mutate } = useSWRConfig();
+  const userId = getUserId();
 
   const { trigger: createTimeTracking } = useSWRMutation(
     TIME_TRACKING_KEYS.createTimeTracking,
@@ -48,7 +50,7 @@ export const useTimeTrackingMutations = () => {
         showSuccessNotification(
           TIME_TRACKING_NOTIFICATIONS.createTimeTrackingSuccess
         );
-        mutate([TIME_TRACKING_KEYS.getTimeTracking]);
+        void mutate([TIME_TRACKING_KEYS.getMyTimeTracking, userId]);
       },
       onError: (error: unknown) => {
         showErrorNotification(
@@ -68,7 +70,7 @@ export const useTimeTrackingMutations = () => {
         showSuccessNotification(
           TIME_TRACKING_NOTIFICATIONS.updateTimeTrackingSuccess
         );
-        mutate([TIME_TRACKING_KEYS.getTimeTracking]);
+        void mutate([TIME_TRACKING_KEYS.getMyTimeTracking, userId]);
       },
       onError: (error: unknown) => {
         showErrorNotification(
@@ -88,7 +90,7 @@ export const useTimeTrackingMutations = () => {
         showSuccessNotification(
           TIME_TRACKING_NOTIFICATIONS.deleteTimeTrackingSuccess
         );
-        mutate([TIME_TRACKING_KEYS.getTimeTracking]);
+        void mutate([TIME_TRACKING_KEYS.getMyTimeTracking, userId]);
       },
       onError: (error: unknown) => {
         showErrorNotification(
