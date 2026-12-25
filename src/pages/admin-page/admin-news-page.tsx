@@ -188,7 +188,7 @@ export const AdminNewsPage = () => {
                 <Card.Meta
                   avatar={
                     <NotificationOutlined
-                      style={{ fontSize: 24, color: "#1890ff" }}
+                      style={{ fontSize: 24, color: "var(--primary-color)" }}
                     />
                   }
                   title={

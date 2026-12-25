@@ -191,7 +191,7 @@ export const Sidebar = ({
                 backgroundColor: user?.photo
                   ? undefined
                   : "var(--primary-color)",
-                color: user?.photo ? undefined : "#fff",
+                color: user?.photo ? undefined : "var(--on-primary)",
                 flexShrink: 0,
                 marginRight: 12,
               }}

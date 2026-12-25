@@ -177,7 +177,7 @@ export const AdminPositionsPage = () => {
                 <Card.Meta
                   avatar={
                     <IdcardOutlined
-                      style={{ fontSize: 32, color: "#1890ff" }}
+                      style={{ fontSize: 32, color: "var(--primary-color)" }}
                     />
                   }
                   title={

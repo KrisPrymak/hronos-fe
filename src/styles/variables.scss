@@ -4,6 +4,9 @@
   --primary-color: #1890ff;
   --primary-hover: #40a9ff;
   --primary-active: #096dd9;
+  --primary-tint: #e6f7ff;
+  --on-primary: #ffffff;
+  --auth-gradient: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
 
   // Цвета состояний
   --success-color: #52c41a;
@@ -28,9 +31,7 @@
 
   // Фоновые цвета
   --background-light: #f0f2f5;
-  --background-white: #ffffff;
   --background-dark: #001529;
-  --background-sidebar: #001529;
 
   // Границы
   --border-color: #d9d9d9;
@@ -64,7 +65,7 @@
   --chart-purple: #722ed1;
 
   // Специфичные цвета компонентов
-  --sidebar-background: #001529;
+  --sidebar-background: #ffffff;
   --sidebar-text: #ffffff;
   --sidebar-border: #303030;
   --header-background: #ffffff;
@@ -72,10 +73,37 @@
   --card-background: #ffffff;
 }
 
+:root.dark {
+  color-scheme: dark;
+  --primary-color: #69b1ff;
+  --primary-hover: #91caff;
+  --primary-active: #4096ff;
+  --primary-tint: #163558;
+  --on-primary: #101923;
+  --auth-gradient: linear-gradient(135deg, #121b2b, #1d3554);
+
+  --success-color: #95de64;
+  --success-hover: #b7eb8f;
+  --warning-color: #ffd666;
+  --error-color: #ff7875;
+  --info-color: var(--primary-color);
+
+  --gray-1: #293442;
+  --background-light: #141a23;
+  --sidebar-background: #1b2431;
+  --card-background: #1b2431;
+  --border-color: #3c4858;
+
+  --text-primary: #eef3f8;
+  --text-secondary: #bec9d6;
+  --text-disabled: #8290a1;
+  --text-muted: #a7b5c5;
+}
+
 // SCSS переменные для удобства
 $primary-color: var(--primary-color);
 $primary: var(--primary-color);
-$primary-light: #e6f7ff;
+$primary-light: var(--primary-tint);
 $success-color: var(--success-color);
 $warning-color: var(--warning-color);
 $error-color: var(--error-color);

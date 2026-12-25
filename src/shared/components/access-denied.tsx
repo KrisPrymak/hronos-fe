@@ -24,7 +24,7 @@ export const AccessDenied = () => {
         <LockOutlined
           style={{
             fontSize: "64px",
-            color: "#ff4d4f",
+            color: "var(--error-color)",
             marginBottom: "24px",
           }}
         />
