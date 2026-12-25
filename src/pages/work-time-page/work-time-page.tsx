@@ -17,6 +17,7 @@ import {
   Modal,
   Form,
   DatePicker,
+  Alert,
   InputNumber,
   Select,
   Popconfirm,
@@ -58,10 +59,10 @@ export const WorkTimePage = () => {
   const [createForm] = Form.useForm();
   const [editForm] = Form.useForm();
 
-  const { timeTracking, isLoading } = useMyTimeTrackingQuery();
+  const { timeTracking, isLoading, error, reload } = useMyTimeTrackingQuery();
   const { createTimeTracking, updateTimeTracking, deleteTimeTracking } =
     useTimeTrackingMutations();
-  const { projects, isLoading: isLoadingProjects } = useProjectsQuery();
+  const { projects, isLoading: isLoadingProjects, error: projectsError } = useProjectsQuery();
 
   const statistics = useMemo(() => {
     if (!timeTracking) return { today: 0, thisWeek: 0, thisMonth: 0, total: 0 };
@@ -200,6 +201,17 @@ export const WorkTimePage = () => {
     return <Loading text="Загрузка данных..." />;
   }
 
+  if (error) {
+    return (
+      <Alert
+        type="error"
+        showIcon
+        message="Не удалось загрузить рабочее время"
+        action={<Button onClick={() => void reload()}>Повторить</Button>}
+      />
+    );
+  }
+
   return (
     <div>
       <div
@@ -216,11 +228,16 @@ export const WorkTimePage = () => {
         <Button
           type="primary"
           icon={<PlusOutlined />}
+          disabled={Boolean(projectsError)}
           onClick={() => setIsCreateModalOpen(true)}
         >
           Добавить запись
         </Button>
       </div>
+
+      {projectsError && (
+        <Alert type="warning" showIcon message="Не удалось загрузить список проектов" />
+      )}
 
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         <Col xs={24} sm={12} md={6}>

@@ -7,12 +7,12 @@ import { getUserId } from "@/shared/helpers/utils/get-auth-token";
 
 export const useMyTimeTrackingQuery = () => {
   const userId = getUserId();
-  const { data, isLoading } = useSWR(
+  const { data, isLoading, error, mutate } = useSWR(
     userId ? [TIME_TRACKING_KEYS.getMyTimeTracking, userId] : null,
     () => timeTrackingApiService.getMyTimeTracking()
   );
 
-  return { isLoading, timeTracking: data };
+  return { isLoading, error, reload: mutate, timeTracking: data };
 };
 
 export const useTimeTrackingByUserIdQuery = (userId: number) => {
