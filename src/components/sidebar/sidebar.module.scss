@@ -73,13 +73,7 @@
     border: none;
     background: transparent;
 
-    // Скрываем стрелочку у подменю "Панель администратора"
     :global {
-      // Скрываем стрелочку у всех открытых подменю (так как подменю всегда открыто)
-      .ant-menu-submenu-open > .ant-menu-submenu-title .ant-menu-submenu-arrow {
-        display: none !important;
-      }
-
       // Убеждаемся что пункты меню видимы
       .ant-menu-item,
       .ant-menu-submenu-title,

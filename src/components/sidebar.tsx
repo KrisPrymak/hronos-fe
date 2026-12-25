@@ -15,6 +15,9 @@ import { ThemeToggle } from "./theme-toggle";
 
 import styles from "./sidebar/sidebar.module.scss";
 
+import type { MenuProps } from "antd";
+import type { MenuItem } from "./sidebar/model/types";
+
 import { BaseUrl } from "@/shared/api/base-url";
 import { useUserByIdQuery } from "@/shared/api/users-api-service";
 import {
@@ -79,68 +82,19 @@ export const Sidebar = ({
     }
   };
 
-  type MenuItemType = {
-    key: string;
-    icon: React.ReactNode;
-    label: React.ReactNode;
-    onClick?: () => void;
-    children?: MenuItemType[];
-  };
+  const buildMenuItems = (items: MenuItem[]): NonNullable<MenuProps["items"]> =>
+    items.flatMap((item) => {
+      if (item.requiredRole && !hasRole(item.requiredRole)) return [];
+      const overview = { key: item.key, icon: item.icon, label: item.label };
+      if (!item.children?.length) return [overview];
 
-  const buildMenuItems = (items: typeof SIDEBAR_ITEMS): MenuItemType[] => {
-    return items
-      .map((item) => {
-        // Проверяем доступ по роли
-        if (item.requiredRole && !hasRole(item.requiredRole)) {
-          return null;
-        }
-
-        const menuItem: MenuItemType = {
-          key: item.key,
-          icon: item.icon,
-          label: item.label,
-        };
-
-        // Если есть подменю, обрабатываем их
-        if (item.children && item.children.length > 0) {
-          const children = item.children
-            .map((child) => {
-              // Проверяем доступ по роли для дочерних элементов
-              if (child.requiredRole && !hasRole(child.requiredRole)) {
-                return null;
-              }
-              return {
-                key: child.key,
-                icon: child.icon,
-                label: child.label,
-              };
-            })
-            .filter(Boolean) as MenuItemType[];
-
-          if (children.length > 0) {
-            menuItem.children = children;
-            // Делаем label кликабельным для навигации на родительскую страницу
-            menuItem.label = (
-              <span
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigateFromSidebar(item.key);
-                }}
-                style={{ cursor: "pointer", width: "100%" }}
-              >
-                {item.label}
-              </span>
-            );
-          } else {
-            // Если нет доступных дочерних элементов, возвращаем null
-            return null;
-          }
-        }
-
-        return menuItem;
-      })
-      .filter(Boolean) as MenuItemType[];
-  };
+      return [{
+        key: `sections-${item.key}`,
+        icon: item.icon,
+        label: "Администрирование",
+        children: [overview, ...buildMenuItems(item.children)],
+      }];
+    });
 
   const handleLogout = () => {
     clearAuthTokens();
@@ -172,11 +126,11 @@ export const Sidebar = ({
         <Menu
           mode="inline"
           selectedKeys={[location.pathname]}
-          openKeys={["/admin"]}
+          defaultOpenKeys={["sections-/admin"]}
+          triggerSubMenuAction="click"
           inlineCollapsed={isCollapsed}
           items={buildMenuItems(SIDEBAR_ITEMS)}
           onClick={({ key }) => navigateFromSidebar(key)}
-          onOpenChange={() => {}} // Предотвращаем закрытие подменю
           className={styles.sidebarMenu}
         />
       </div>
@@ -218,6 +172,7 @@ export const Sidebar = ({
           icon={<LogoutOutlined />}
           onClick={handleLogout}
           className={styles.sidebarLogout}
+          aria-label="Выход"
           title="Выход"
         >
           {!isCollapsed && "Выход"}
