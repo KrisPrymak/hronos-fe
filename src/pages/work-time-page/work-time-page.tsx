@@ -328,6 +328,7 @@ export const WorkTimePage = () => {
         footer={null}
       >
         <Form
+          name="create-time-entry"
           form={createForm}
           layout="vertical"
           onFinish={handleCreateRecord}
@@ -398,7 +399,7 @@ export const WorkTimePage = () => {
         }}
         footer={null}
       >
-        <Form form={editForm} layout="vertical" onFinish={handleUpdateRecord}>
+        <Form name="edit-time-entry" form={editForm} layout="vertical" onFinish={handleUpdateRecord}>
           <Form.Item
             label="Дата"
             name="date"
