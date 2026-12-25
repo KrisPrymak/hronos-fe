@@ -36,17 +36,19 @@ export const Layout = () => {
 
       {isMobile && (
         <>
-          <Button
-            type="primary"
-            icon={<MenuOutlined />}
-            aria-label="Меню"
-            aria-expanded={mobileMenuOpen}
-            aria-haspopup="dialog"
-            onClick={() => setMobileMenuOpen(true)}
-            className={styles.burgerButton}
-          >
-            <span className={styles.burgerLabel}>Меню</span>
-          </Button>
+          <div className={styles.mobileToolbar}>
+            <Button
+              type="primary"
+              icon={<MenuOutlined />}
+              aria-label="Меню"
+              aria-expanded={mobileMenuOpen}
+              aria-haspopup="dialog"
+              onClick={() => setMobileMenuOpen(true)}
+              className={styles.burgerButton}
+            >
+              <span className={styles.burgerLabel}>Меню</span>
+            </Button>
+          </div>
           <Drawer
             title={<span id={menuTitleId}>Навигация</span>}
             aria-labelledby={menuTitleId}

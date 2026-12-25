@@ -10,11 +10,15 @@
   --sidebar-width: 80px;
 }
 
+.mobile-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  padding: 16px 16px 8px;
+  background: var(--background-light);
+}
+
 .burger-button {
-  position: fixed;
-  top: 16px;
-  left: 16px;
-  z-index: 999; // Ниже чем Drawer (1000)
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   display: flex;
   align-items: center;
@@ -37,13 +41,7 @@
 @media (width < 992px) {
   .main-content {
     margin-inline-start: 0;
-    padding: 72px 16px 16px;
-  }
-}
-
-@media (width < 576px) {
-  .main-content {
-    padding-top: 60px;
+    padding: 8px 16px 16px;
   }
 }
 
@@ -53,9 +51,11 @@
 }
 
 @media (max-width: 575px) {
+  .mobile-toolbar {
+    padding: 12px 12px 4px;
+  }
+
   .burger-button {
-    top: 12px;
-    left: 12px;
     height: 36px;
     padding: 0 12px;
     font-size: 14px;
