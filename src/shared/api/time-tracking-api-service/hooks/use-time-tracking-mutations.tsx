@@ -42,7 +42,7 @@ export const useTimeTrackingMutations = () => {
   const { mutate } = useSWRConfig();
   const userId = getUserId();
 
-  const { trigger: createTimeTracking } = useSWRMutation(
+  const { trigger: createTimeTracking, isMutating: isCreatePending } = useSWRMutation(
     TIME_TRACKING_KEYS.createTimeTracking,
     createTimeTrackingRequest,
     {
@@ -62,7 +62,7 @@ export const useTimeTrackingMutations = () => {
     }
   );
 
-  const { trigger: updateTimeTracking } = useSWRMutation(
+  const { trigger: updateTimeTracking, isMutating: isUpdatePending } = useSWRMutation(
     TIME_TRACKING_KEYS.updateTimeTracking,
     updateTimeTrackingRequest,
     {
@@ -82,7 +82,7 @@ export const useTimeTrackingMutations = () => {
     }
   );
 
-  const { trigger: deleteTimeTracking } = useSWRMutation(
+  const { trigger: deleteTimeTracking, isMutating: isDeletePending } = useSWRMutation(
     TIME_TRACKING_KEYS.deleteTimeTracking,
     deleteTimeTrackingRequest,
     {
@@ -104,7 +104,10 @@ export const useTimeTrackingMutations = () => {
 
   return {
     createTimeTracking,
+    isCreatePending,
     updateTimeTracking,
+    isUpdatePending,
     deleteTimeTracking,
+    isDeletePending,
   };
 };

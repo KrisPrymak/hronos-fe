@@ -60,8 +60,10 @@ export const WorkTimePage = () => {
   const [editForm] = Form.useForm();
 
   const { timeTracking, isLoading, error, reload } = useMyTimeTrackingQuery();
-  const { createTimeTracking, updateTimeTracking, deleteTimeTracking } =
-    useTimeTrackingMutations();
+  const {
+    createTimeTracking, updateTimeTracking, deleteTimeTracking,
+    isCreatePending, isUpdatePending, isDeletePending,
+  } = useTimeTrackingMutations();
   const { projects, isLoading: isLoadingProjects, error: projectsError } = useProjectsQuery();
 
   const statistics = useMemo(() => {
@@ -102,11 +104,16 @@ export const WorkTimePage = () => {
     hours: number;
     projectId: number;
   }) => {
-    await createTimeTracking({
-      date: values.date.format("YYYY-MM-DD"),
-      hours: values.hours,
-      projectId: values.projectId,
-    });
+    if (isCreatePending) return;
+    try {
+      await createTimeTracking({
+        date: values.date.format("YYYY-MM-DD"),
+        hours: values.hours,
+        projectId: values.projectId,
+      });
+    } catch {
+      return;
+    }
     setIsCreateModalOpen(false);
     createForm.resetFields();
   };
@@ -121,22 +128,30 @@ export const WorkTimePage = () => {
   };
 
   const handleUpdateRecord = async (values: { date: Dayjs; hours: number }) => {
-    if (!recordToEdit) return;
-
-    await updateTimeTracking({
-      id: recordToEdit.id,
-      data: {
-        date: values.date.format("YYYY-MM-DD"),
-        hours: values.hours,
-      },
-    });
+    if (!recordToEdit || isUpdatePending) return;
+    try {
+      await updateTimeTracking({
+        id: recordToEdit.id,
+        data: {
+          date: values.date.format("YYYY-MM-DD"),
+          hours: values.hours,
+        },
+      });
+    } catch {
+      return;
+    }
     setIsEditModalOpen(false);
     setRecordToEdit(null);
     editForm.resetFields();
   };
 
   const handleDeleteClick = async (id: number) => {
-    await deleteTimeTracking(id);
+    if (isDeletePending) return;
+    try {
+      await deleteTimeTracking(id);
+    } catch {
+      // Ошибка уже показана в уведомлении.
+    }
   };
 
   const columns: ColumnsType<TimeTracking> = [
@@ -179,6 +194,7 @@ export const WorkTimePage = () => {
           <Button
             size="small"
             icon={<EditOutlined />}
+            aria-label="Редактировать запись"
             onClick={() => handleEditClick(record)}
           />
           <Popconfirm
@@ -189,7 +205,7 @@ export const WorkTimePage = () => {
             cancelText="Отмена"
             okButtonProps={{ danger: true }}
           >
-            <Button size="small" danger icon={<DeleteOutlined />} />
+            <Button size="small" danger icon={<DeleteOutlined />} loading={isDeletePending} aria-label="Удалить запись" />
           </Popconfirm>
         </div>
       ),
@@ -363,7 +379,7 @@ export const WorkTimePage = () => {
             >
               Отмена
             </Button>
-            <Button type="primary" htmlType="submit">
+            <Button type="primary" htmlType="submit" loading={isCreatePending}>
               Создать
             </Button>
           </Form.Item>
@@ -416,7 +432,7 @@ export const WorkTimePage = () => {
             >
               Отмена
             </Button>
-            <Button type="primary" htmlType="submit">
+            <Button type="primary" htmlType="submit" loading={isUpdatePending}>
               Сохранить
             </Button>
           </Form.Item>
