@@ -4,7 +4,7 @@ import { newsApiService } from "../news-api-service";
 import { NEWS_KEYS } from "../news-url";
 
 export const useNewsQuery = (page: number = 1, limit: number = 10) => {
-  const { data, isLoading, error } = useSWR(
+  const { data, isLoading, error, mutate } = useSWR(
     [NEWS_KEYS.getNews, page, limit],
     () => newsApiService.getNews({ page, limit })
   );
@@ -22,6 +22,7 @@ export const useNewsQuery = (page: number = 1, limit: number = 10) => {
       ? Math.ceil(data.length / limit)
       : data?.totalPages || 0,
     error,
+    reload: mutate,
   };
 };
 

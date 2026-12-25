@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { NotificationOutlined } from "@ant-design/icons";
-import { Typography, Card, List, Avatar, Space } from "antd";
+import { Typography, Card, List, Avatar, Space, Alert, Button } from "antd";
 
 import styles from "./news-page.module.scss";
 
@@ -14,7 +14,7 @@ export const NewsPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
 
-  const { news, isLoading, total } = useNewsQuery(currentPage, pageSize);
+  const { news, isLoading, total, error, reload } = useNewsQuery(currentPage, pageSize);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -33,7 +33,15 @@ export const NewsPage = () => {
     <div className={styles.newsContainer}>
       <Title level={2}>Новости</Title>
 
-      {news.length === 0 ? (
+      {error && (
+        <Alert
+          type="error"
+          showIcon
+          message="Не удалось загрузить новости"
+          action={<Button onClick={() => void reload()}>Повторить</Button>}
+        />
+      )}
+      {news.length === 0 ? !error && (
         <Card>
           <Text type="secondary">Новостей пока нет</Text>
         </Card>

@@ -1,5 +1,5 @@
 import { ProjectOutlined } from "@ant-design/icons";
-import { Typography, Card, Row, Col, Progress, Tag, Empty } from "antd";
+import { Typography, Card, Row, Col, Progress, Tag, Empty, Alert, Button } from "antd";
 
 import styles from "./projects-page.module.scss";
 
@@ -9,7 +9,7 @@ import { Loading } from "@/shared/components";
 const { Title, Text } = Typography;
 
 export const ProjectsPage = () => {
-  const { projects, isLoading } = useProjectsQuery();
+  const { projects, isLoading, error, reload } = useProjectsQuery();
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -65,6 +65,14 @@ export const ProjectsPage = () => {
     <div>
       <Title level={2}>Проектная деятельность</Title>
 
+      {error && (
+        <Alert
+          type="error"
+          showIcon
+          message="Не удалось загрузить проекты"
+          action={<Button onClick={() => void reload()}>Повторить</Button>}
+        />
+      )}
       {projects && projects.length > 0 ? (
         <Row gutter={[16, 16]}>
           {projects?.map((project) => (
@@ -122,7 +130,7 @@ export const ProjectsPage = () => {
             </Col>
           ))}
         </Row>
-      ) : (
+      ) : !error && (
         <Empty
           image={Empty.PRESENTED_IMAGE_SIMPLE}
           description={
