@@ -155,7 +155,7 @@ export const AdminProjectsPage = () => {
           <div>
             <Title level={2}>Управление проектами</Title>
             <Text type="secondary">
-              Создание, редактирование и удаление проектов
+              Создание, редактирование и архивирование проектов
             </Text>
           </div>
         </div>
@@ -195,10 +195,10 @@ export const AdminProjectsPage = () => {
                   />,
                   <Popconfirm
                     key="delete"
-                    title="Удалить проект?"
+                    title="Архивировать проект?"
                     description="Это действие нельзя отменить"
                     onConfirm={() => handleDeleteClick(project)}
-                    okText="Удалить"
+                    okText="Архивировать"
                     cancelText="Отмена"
                   >
                     <DeleteOutlined className={styles.deleteIcon} />

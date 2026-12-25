@@ -169,9 +169,9 @@ export const WorkTimePage = () => {
       title: "Проект",
       dataIndex: "projectId",
       key: "projectId",
-      render: (projectId: number) => {
+      render: (projectId: number, entry: TimeTracking) => {
         const project = projects?.find((p) => p.id === projectId);
-        return project?.name || `Проект #${projectId}`;
+        return entry.project?.name ?? project?.name ?? `Проект #${projectId}`;
       },
       responsive: ["sm", "md", "lg", "xl"],
     },

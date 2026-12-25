@@ -4,6 +4,7 @@ export type TimeTracking = {
   hours: number;
   userId: number;
   projectId: number;
+  project?: { name: string };
 };
 
 export type CreateTimeTrackingDto = Pick<TimeTracking, "projectId" | "date" | "hours">;
