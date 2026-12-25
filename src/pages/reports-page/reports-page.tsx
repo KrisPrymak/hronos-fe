@@ -6,8 +6,9 @@ import {
 import { Alert, Typography, Button, message } from "antd";
 import { Link } from "react-router-dom";
 
-import { TimeReport } from "./time-report";
 import { downloadPdf } from "./download-pdf";
+import { TimeReport } from "./time-report";
+
 import styles from "./reports-page.module.scss";
 
 import {

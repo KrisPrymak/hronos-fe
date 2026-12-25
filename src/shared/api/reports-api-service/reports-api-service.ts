@@ -1,8 +1,9 @@
 import { BaseApiService } from "../base-api-service/base-api-service";
 
+import { REPORTS_URL } from "./reports-url";
+
 import type { FeedbackReportRow, ProjectReportRow, TimeReportRow, UserReportRow } from "./reports-types";
 
-import { REPORTS_URL } from "./reports-url";
 
 class ReportsApiService extends BaseApiService {
   async getUsersCsv() {
