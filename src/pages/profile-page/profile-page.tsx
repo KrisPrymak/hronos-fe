@@ -88,13 +88,16 @@ export const ProfilePage = () => {
         message.error("Размер изображения должен быть меньше 2MB!");
         return false;
       }
-      const fileObj = file as UploadFile;
-      setFileList([fileObj]);
-      // Создаем preview URL
-      if (fileObj.originFileObj) {
-        const url = URL.createObjectURL(fileObj.originFileObj as File);
-        setPreviewUrl(url);
-      }
+      setFileList([
+        {
+          uid: file.uid,
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          originFileObj: file,
+        },
+      ]);
+      setPreviewUrl(URL.createObjectURL(file));
       return false; // Prevent auto upload
     },
     fileList,
