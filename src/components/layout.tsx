@@ -9,33 +9,24 @@ import { Sidebar } from "./sidebar";
 import styles from "./layout.module.scss";
 
 import { Loading } from "$shared/components";
+import { useMediaQuery } from "$shared/hooks/use-media-query";
 
 export const Layout = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const isMobile = useMediaQuery("(width < 992px)");
   const menuTitleId = useId();
 
   useEffect(() => {
-    const checkIfMobile = () => {
-      // Планшеты и мобильные устройства используют burger menu
-      setIsMobile(window.innerWidth < 992);
-    };
-
-    checkIfMobile();
-    window.addEventListener("resize", checkIfMobile);
-
-    return () => window.removeEventListener("resize", checkIfMobile);
-  }, []);
-
-  const sidebarWidth = sidebarCollapsed ? 80 : 280;
+    if (!isMobile) setMobileMenuOpen(false);
+  }, [isMobile]);
 
   const handleMenuClick = () => {
     setMobileMenuOpen(false);
   };
 
   return (
-    <div className={styles.layout}>
+    <div className={sidebarCollapsed ? styles.collapsedLayout : styles.layout}>
       {!isMobile && (
         <Sidebar
           collapsed={sidebarCollapsed}
@@ -62,7 +53,7 @@ export const Layout = () => {
             placement="left"
             onClose={handleMenuClick}
             open={mobileMenuOpen}
-            width={280}
+            width="min(280px, 100vw)"
             classNames={{ body: styles.drawerBody }}
             zIndex={1100}
           >
@@ -71,13 +62,7 @@ export const Layout = () => {
         </>
       )}
 
-      <main
-        className={styles.mainContent}
-        style={{
-          marginLeft: isMobile ? 0 : `${sidebarWidth}px`,
-          padding: isMobile ? "72px 16px 16px" : "24px",
-        }}
-      >
+      <main className={styles.mainContent}>
         <Suspense fallback={<Loading />}>
           <Outlet />
         </Suspense>
