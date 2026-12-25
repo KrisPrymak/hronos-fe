@@ -25,8 +25,10 @@ export const EmployeesPage = () => {
   const { departments } = useDepartmentsQuery();
   const { positions } = usePositionsQuery();
 
-  const departmentName = (id: number) => departments?.find((item) => item.id === id)?.name || id || "—";
-  const positionName = (id: number) => positions?.find((item) => item.id === id)?.name || id || "—";
+  const departmentName = (id: string | number) =>
+    departments?.find((item) => String(item.id) === String(id))?.name || id || "—";
+  const positionName = (id: string | number) =>
+    positions?.find((item) => String(item.id) === String(id))?.name || id || "—";
   const pagination = {
     current: page,
     pageSize,

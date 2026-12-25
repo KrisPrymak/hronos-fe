@@ -9,7 +9,7 @@ export const catalogCardQuery =
   "(width < 576px), (pointer: coarse) and (height <= 480px) and (width < 992px)";
 
 interface CatalogCardsProps {
-  items?: { id: number; name: string; details: ReactNode }[];
+  items?: { id: number | string; name: string; details: ReactNode }[];
   loading: boolean;
   pagination: PaginationProps;
 }
