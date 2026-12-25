@@ -11,7 +11,8 @@ export function ThemeToggle({ iconOnly = false }: { iconOnly?: boolean }) {
 
   return (
     <Button
-      type={scheme.isDark ? "default" : "text"}
+      variant="text"
+      color={scheme.isDark ? "primary" : "default"}
       icon={<Moon size={16} aria-hidden="true" />}
       aria-label="Тёмная тема"
       aria-pressed={scheme.isDark}
