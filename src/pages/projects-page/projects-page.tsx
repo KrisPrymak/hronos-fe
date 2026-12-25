@@ -41,20 +41,16 @@ export const ProjectsPage = () => {
     }
   };
 
-  const getProgressFromDates = (startDate: string, endDate?: string) => {
-    if (!endDate) return 50; // Если нет даты окончания, показываем 50%
+  const getElapsedPercent = (startDate?: string, endDate?: string) => {
+    if (!startDate || !endDate) return undefined;
+    const start = Date.parse(startDate);
+    const end = Date.parse(endDate);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
+      return undefined;
+    }
 
-    const start = new Date(startDate).getTime();
-    const end = new Date(endDate).getTime();
-    const now = new Date().getTime();
-
-    if (now < start) return 0;
-    if (now > end) return 100;
-
-    const total = end - start;
-    const passed = now - start;
-
-    return Math.round((passed / total) * 100);
+    const fraction = Math.max(0, Math.min(1, (Date.now() - start) / (end - start)));
+    return Math.round(fraction * 100);
   };
 
   if (isLoading) {
@@ -75,60 +71,57 @@ export const ProjectsPage = () => {
       )}
       {projects && projects.length > 0 ? (
         <Row gutter={[16, 16]}>
-          {projects?.map((project) => (
-            <Col key={project.id} xs={24} sm={12} xl={8}>
-              <Card
-                title={project.name}
-                extra={<ProjectOutlined />}
-                className={styles.projectCard}
-              >
-                <div className={styles.projectDescription}>
-                  <Text type="secondary">
-                    {project.description || "Без описания"}
-                  </Text>
-                </div>
-
-                {project.startDate && (
-                <div className={styles.progressSection}>
-                  <Text type="secondary">Прогресс</Text>
-                  <Progress
-                    percent={getProgressFromDates(
-                      project.startDate,
-                      project.endDate
-                    )}
-                    size="small"
-                  />
-                </div>
-                )}
-
-                {project.status && (
-                <div className={styles.projectStatus}>
-                  <Tag color={getStatusColor(project.status)}>
-                    {getStatusText(project.status)}
-                  </Tag>
-                    {project.startDate && (
-                  <div className={styles.dateInfo}>
-                    <Text type="secondary" className={styles.dateText}>
-                      Начало:{" "}
-                          {new Date(project.startDate).toLocaleDateString(
-                            "ru-RU"
-                          )}
+          {projects.map((project) => {
+            const elapsed = getElapsedPercent(project.startDate, project.endDate);
+            return (
+              <Col key={project.id} xs={24} sm={12} xl={8}>
+                <Card
+                  title={project.name}
+                  extra={<ProjectOutlined />}
+                  className={styles.projectCard}
+                >
+                  <div className={styles.projectDescription}>
+                    <Text type="secondary">
+                      {project.description || "Без описания"}
                     </Text>
-                    {project.endDate && (
-                      <Text type="secondary" className={styles.dateText}>
-                        Окончание:{" "}
-                            {new Date(project.endDate).toLocaleDateString(
-                              "ru-RU"
-                            )}
-                      </Text>
+                  </div>
+
+                  {elapsed !== undefined && (
+                    <div className={styles.progressSection}>
+                      <Text type="secondary">Прошло по календарю</Text>
+                      <Progress
+                        aria-label="Прошедшая доля срока проекта"
+                        percent={elapsed}
+                        size="small"
+                      />
+                    </div>
+                  )}
+
+                  <div className={styles.projectStatus}>
+                    {project.status && (
+                      <Tag color={getStatusColor(project.status)}>
+                        {getStatusText(project.status)}
+                      </Tag>
+                    )}
+                    {(project.startDate || project.endDate) && (
+                      <div className={styles.dateInfo}>
+                        {project.startDate && (
+                          <Text type="secondary" className={styles.dateText}>
+                            Начало {new Date(project.startDate).toLocaleDateString("ru-RU")}
+                          </Text>
+                        )}
+                        {project.endDate && (
+                          <Text type="secondary" className={styles.dateText}>
+                            Окончание {new Date(project.endDate).toLocaleDateString("ru-RU")}
+                          </Text>
                         )}
                       </div>
                     )}
                   </div>
-                )}
-              </Card>
-            </Col>
-          ))}
+                </Card>
+              </Col>
+            );
+          })}
         </Row>
       ) : !error && (
         <Empty
