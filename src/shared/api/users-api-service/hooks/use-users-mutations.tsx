@@ -44,7 +44,7 @@ export const useUsersMutations = () => {
           placement: "topLeft",
           duration: 4.5,
         });
-        mutate([USERS_KEYS.getUsers]);
+        void mutate((key) => Array.isArray(key) && key[0] === USERS_KEYS.getUsers);
       },
       onError: (error: unknown) => {
         const errorMessage = extractErrorMessage(
@@ -71,7 +71,7 @@ export const useUsersMutations = () => {
           placement: "topLeft",
           duration: 4.5,
         });
-        mutate([USERS_KEYS.getUsers]);
+        void mutate((key) => Array.isArray(key) && key[0] === USERS_KEYS.getUsers);
         // Получаем userId из аргументов, переданных в trigger
         const userId = (config as { arg?: { id: string } })?.arg?.id;
         if (userId) {
@@ -103,7 +103,7 @@ export const useUsersMutations = () => {
           placement: "topLeft",
           duration: 4.5,
         });
-        mutate([USERS_KEYS.getUsers]);
+        void mutate((key) => Array.isArray(key) && key[0] === USERS_KEYS.getUsers);
       },
       onError: (error: unknown) => {
         const errorMessage = extractErrorMessage(

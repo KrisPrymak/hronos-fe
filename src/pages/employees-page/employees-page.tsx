@@ -1,5 +1,7 @@
+import { useState } from "react";
+
 import { UserOutlined } from "@ant-design/icons";
-import { Typography, Table, Avatar, Space } from "antd";
+import { Typography, Table, Avatar, Space, Alert, Button } from "antd";
 
 import type { User } from "@/shared/api/users-api-service/users-types";
 import type { ColumnsType } from "antd/es/table";
@@ -7,13 +9,15 @@ import type { ColumnsType } from "antd/es/table";
 import {
   useDepartmentsQuery,
   usePositionsQuery,
-  useUsersQuery,
+  useUsersPageQuery,
 } from "@/shared/api";
 
 const { Title } = Typography;
 
 export const EmployeesPage = () => {
-  const { users, isLoading } = useUsersQuery();
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
+  const { data, isLoading, error, reload } = useUsersPageQuery(page, pageSize);
   const { departments } = useDepartmentsQuery();
   const { positions } = usePositionsQuery();
 
@@ -61,13 +65,28 @@ export const EmployeesPage = () => {
   return (
     <div>
       <Title level={2}>Сотрудники</Title>
+      {error && (
+        <Alert
+          type="error"
+          showIcon
+          message="Не удалось загрузить список сотрудников"
+          action={<Button onClick={() => void reload()}>Повторить</Button>}
+        />
+      )}
       <Table
-        dataSource={users}
+        dataSource={data?.users}
         columns={columns}
         rowKey="id"
         loading={isLoading}
         scroll={{ x: "max-content" }}
-        pagination={{ pageSize: 10, responsive: true }}
+        pagination={{
+          current: page,
+          pageSize,
+          total: data?.total ?? 0,
+          responsive: true,
+          showSizeChanger: false,
+          onChange: setPage,
+        }}
       />
     </div>
   );
