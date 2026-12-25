@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
+
 import { Card, Empty, Pagination, Spin } from "antd";
 
 import styles from "./catalog-cards.module.scss";
 
 import type { PaginationProps } from "antd";
-import type { ReactNode } from "react";
 
 export const catalogCardQuery =
   "(width < 576px), (pointer: coarse) and (height <= 480px) and (width < 992px)";

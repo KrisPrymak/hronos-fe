@@ -7,8 +7,8 @@ import styles from "./time-report.module.scss";
 import type { TimeReportRow } from "@/shared/api/reports-api-service/reports-types";
 import type { Dayjs } from "dayjs";
 
-import { reportsApiService } from "@/shared/api/reports-api-service";
 import { useMediaQuery } from "$shared/hooks/use-media-query";
+import { reportsApiService } from "@/shared/api/reports-api-service";
 
 type Period = [Dayjs | null, Dayjs | null];
 

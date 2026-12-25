@@ -7,7 +7,6 @@ import type { Department } from "@/shared/api/departments-api-service/department
 import type { ColumnsType } from "antd/es/table";
 
 import { useDepartmentsQuery } from "$shared/api";
-
 import { CatalogCards, catalogCardQuery } from "$shared/components/catalog-cards";
 import { useMediaQuery } from "$shared/hooks/use-media-query";
 

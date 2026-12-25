@@ -8,7 +8,6 @@ import type { ColumnsType } from "antd/es/table";
 
 import { CatalogCards, catalogCardQuery } from "$shared/components/catalog-cards";
 import { useMediaQuery } from "$shared/hooks/use-media-query";
-
 import {
   useDepartmentsQuery,
   usePositionsQuery,

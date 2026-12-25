@@ -6,10 +6,10 @@ import { Typography, Table, Space, Avatar, Alert, Button } from "antd";
 import type { Position } from "@/shared/api/positions-api-service/positions-types";
 import type { ColumnsType } from "antd/es/table";
 
-import { usePositionsQuery } from "@/shared/api";
 
 import { CatalogCards, catalogCardQuery } from "$shared/components/catalog-cards";
 import { useMediaQuery } from "$shared/hooks/use-media-query";
+import { usePositionsQuery } from "@/shared/api";
 
 const { Title } = Typography;
 
