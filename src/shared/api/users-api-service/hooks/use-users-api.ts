@@ -12,16 +12,17 @@ export const useUsersQuery = () => {
     usersApiService.getUsers()
   );
 
-  // TODO: Починить на беке приходит просто массив, а не постранично
+  return { isLoading, users: data ?? EMPTY_USERS };
+};
 
-  return {
-    isLoading,
-    users: data || EMPTY_USERS,
-    // total: data?.total,
-    // page: data?.page,
-    // limit: data?.limit,
-    // totalPages: data?.totalPages,
-  };
+export const useUsersPageQuery = (page: number, limit: number) => {
+  const { data, isLoading, error, mutate } = useSWR(
+    [USERS_KEYS.getUsers, page, limit],
+    () => usersApiService.getUsersPage(page, limit),
+    { keepPreviousData: true }
+  );
+
+  return { data, isLoading, error, reload: mutate };
 };
 
 export const useUserByIdQuery = (id: string | null) => {

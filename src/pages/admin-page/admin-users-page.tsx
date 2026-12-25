@@ -130,7 +130,7 @@ export const AdminUsersPage = () => {
     try {
       await deleteUser(user.id);
     } catch {
-      setError("Ошибка при удалении пользователя");
+      setError("Ошибка при архивировании пользователя");
     }
   };
 
@@ -174,7 +174,7 @@ export const AdminUsersPage = () => {
           <div>
             <Title level={2}>Управление пользователями</Title>
             <Text type="secondary">
-              Создание, редактирование и удаление пользователей
+              Создание, редактирование и архивирование пользователей
             </Text>
           </div>
         </div>
@@ -214,10 +214,10 @@ export const AdminUsersPage = () => {
                   />,
                   <Popconfirm
                     key="delete"
-                    title="Удалить пользователя?"
-                    description="Вы уверены, что хотите удалить этого пользователя? Это действие нельзя отменить."
+                    title="Архивировать пользователя?"
+                    description="Сотрудник потеряет доступ к системе. История его табеля сохранится."
                     onConfirm={() => handleDeleteClick(user)}
-                    okText="Удалить"
+                    okText="Архивировать"
                     cancelText="Отмена"
                     okButtonProps={{ danger: true }}
                   >

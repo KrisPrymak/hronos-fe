@@ -1,5 +1,6 @@
 export const TIME_TRACKING_URL = {
   timeTracking: "/time-tracking",
+  myTimeTracking: "/time-tracking/my",
   timeTrackingById: (id: number) => `/time-tracking/${id}`,
   timeTrackingByUserId: (userId: number) => `/time-tracking/user/${userId}`,
   timeTrackingByProjectId: (projectId: number) =>
@@ -7,7 +8,7 @@ export const TIME_TRACKING_URL = {
 };
 
 export const TIME_TRACKING_KEYS = {
-  getTimeTracking: "getTimeTracking",
+  getMyTimeTracking: "getMyTimeTracking",
   getTimeTrackingByUserId: "getTimeTrackingByUserId",
   getTimeTrackingByProjectId: "getTimeTrackingByProjectId",
   updateTimeTracking: "updateTimeTracking",

@@ -17,6 +17,7 @@ import {
   Modal,
   Form,
   DatePicker,
+  Alert,
   InputNumber,
   Select,
   Popconfirm,
@@ -30,11 +31,26 @@ import type { Dayjs } from "dayjs";
 
 import { useProjectsQuery } from "@/shared/api/projects-api-service";
 import { useTimeTrackingMutations } from "@/shared/api/time-tracking-api-service";
-import { useTimeTrackingQuery } from "@/shared/api/time-tracking-api-service/hooks/use-time-tracking-api";
+import { useMyTimeTrackingQuery } from "@/shared/api/time-tracking-api-service/hooks/use-time-tracking-api";
 import { Loading } from "@/shared/components";
 
 const { Title } = Typography;
 const { Option } = Select;
+
+const { format: formatHours } = new Intl.NumberFormat("ru-RU", {
+  maximumFractionDigits: 2,
+});
+const MIN_HOURS = 0.01;
+const MAX_HOURS = 24;
+const hoursRules = [
+  { required: true, message: "Введите количество часов" },
+  {
+    type: "number" as const,
+    min: MIN_HOURS,
+    max: MAX_HOURS,
+    message: "От 0,01 до 24 часов",
+  },
+];
 
 export const WorkTimePage = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -43,17 +59,19 @@ export const WorkTimePage = () => {
   const [createForm] = Form.useForm();
   const [editForm] = Form.useForm();
 
-  const { timeTracking, isLoading } = useTimeTrackingQuery();
-  const { createTimeTracking, updateTimeTracking, deleteTimeTracking } =
-    useTimeTrackingMutations();
-  const { projects, isLoading: isLoadingProjects } = useProjectsQuery();
+  const { timeTracking, isLoading, error, reload } = useMyTimeTrackingQuery();
+  const {
+    createTimeTracking, updateTimeTracking, deleteTimeTracking,
+    isCreatePending, isUpdatePending, isDeletePending,
+  } = useTimeTrackingMutations();
+  const { projects, isLoading: isLoadingProjects, error: projectsError } = useProjectsQuery();
 
   const statistics = useMemo(() => {
     if (!timeTracking) return { today: 0, thisWeek: 0, thisMonth: 0, total: 0 };
 
     const now = dayjs();
     const today = now.startOf("day");
-    const weekStart = now.startOf("week");
+    const weekStart = now.locale("ru").startOf("week");
     const monthStart = now.startOf("month");
 
     const stats = timeTracking.reduce(
@@ -65,10 +83,10 @@ export const WorkTimePage = () => {
         if (recordDate.isSame(today, "day")) {
           acc.today += hours;
         }
-        if (recordDate.isAfter(weekStart)) {
+        if (!recordDate.isBefore(weekStart, "day") && !recordDate.isAfter(today, "day")) {
           acc.thisWeek += hours;
         }
-        if (recordDate.isAfter(monthStart)) {
+        if (!recordDate.isBefore(monthStart, "day") && !recordDate.isAfter(today, "day")) {
           acc.thisMonth += hours;
         }
         acc.total += hours;
@@ -86,12 +104,16 @@ export const WorkTimePage = () => {
     hours: number;
     projectId: number;
   }) => {
-    await createTimeTracking({
-      date: values.date.format("YYYY-MM-DD"),
-      hours: values.hours,
-      projectId: values.projectId,
-      userId: 1, // TODO: получать из контекста текущего пользователя
-    });
+    if (isCreatePending) return;
+    try {
+      await createTimeTracking({
+        date: values.date.format("YYYY-MM-DD"),
+        hours: values.hours,
+        projectId: values.projectId,
+      });
+    } catch {
+      return;
+    }
     setIsCreateModalOpen(false);
     createForm.resetFields();
   };
@@ -100,28 +122,36 @@ export const WorkTimePage = () => {
     setRecordToEdit(record);
     editForm.setFieldsValue({
       date: dayjs(record.date),
-      hours: record.hours,
+      hours: Number(record.hours),
     });
     setIsEditModalOpen(true);
   };
 
   const handleUpdateRecord = async (values: { date: Dayjs; hours: number }) => {
-    if (!recordToEdit) return;
-
-    await updateTimeTracking({
-      id: recordToEdit.id,
-      data: {
-        date: values.date.format("YYYY-MM-DD"),
-        hours: values.hours,
-      },
-    });
+    if (!recordToEdit || isUpdatePending) return;
+    try {
+      await updateTimeTracking({
+        id: recordToEdit.id,
+        data: {
+          date: values.date.format("YYYY-MM-DD"),
+          hours: values.hours,
+        },
+      });
+    } catch {
+      return;
+    }
     setIsEditModalOpen(false);
     setRecordToEdit(null);
     editForm.resetFields();
   };
 
   const handleDeleteClick = async (id: number) => {
-    await deleteTimeTracking(id);
+    if (isDeletePending) return;
+    try {
+      await deleteTimeTracking(id);
+    } catch {
+      // Ошибка уже показана в уведомлении.
+    }
   };
 
   const columns: ColumnsType<TimeTracking> = [
@@ -139,9 +169,9 @@ export const WorkTimePage = () => {
       title: "Проект",
       dataIndex: "projectId",
       key: "projectId",
-      render: (projectId: number) => {
+      render: (projectId: number, entry: TimeTracking) => {
         const project = projects?.find((p) => p.id === projectId);
-        return project?.name || `Проект #${projectId}`;
+        return entry.project?.name ?? project?.name ?? `Проект #${projectId}`;
       },
       responsive: ["sm", "md", "lg", "xl"],
     },
@@ -152,7 +182,7 @@ export const WorkTimePage = () => {
       render: (hours: number) => {
         // Конвертируем в число и отображаем без десятичных, если целое
         const numHours = Number(hours) || 0;
-        return `${Number.isInteger(numHours) ? numHours : numHours.toFixed(1)} ч`;
+        return `${formatHours(numHours)} ч`;
       },
       responsive: ["xs", "sm", "md", "lg", "xl"],
     },
@@ -164,6 +194,7 @@ export const WorkTimePage = () => {
           <Button
             size="small"
             icon={<EditOutlined />}
+            aria-label="Редактировать запись"
             onClick={() => handleEditClick(record)}
           />
           <Popconfirm
@@ -174,7 +205,7 @@ export const WorkTimePage = () => {
             cancelText="Отмена"
             okButtonProps={{ danger: true }}
           >
-            <Button size="small" danger icon={<DeleteOutlined />} />
+            <Button size="small" danger icon={<DeleteOutlined />} loading={isDeletePending} aria-label="Удалить запись" />
           </Popconfirm>
         </div>
       ),
@@ -184,6 +215,17 @@ export const WorkTimePage = () => {
 
   if (isLoading || isLoadingProjects) {
     return <Loading text="Загрузка данных..." />;
+  }
+
+  if (error) {
+    return (
+      <Alert
+        type="error"
+        showIcon
+        message="Не удалось загрузить рабочее время"
+        action={<Button onClick={() => void reload()}>Повторить</Button>}
+      />
+    );
   }
 
   return (
@@ -202,19 +244,25 @@ export const WorkTimePage = () => {
         <Button
           type="primary"
           icon={<PlusOutlined />}
+          aria-label="Добавить запись"
+          disabled={Boolean(projectsError)}
           onClick={() => setIsCreateModalOpen(true)}
         >
           Добавить запись
         </Button>
       </div>
 
+      {projectsError && (
+        <Alert type="warning" showIcon message="Не удалось загрузить список проектов" />
+      )}
+
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         <Col xs={24} sm={12} md={6}>
           <Card>
             <Statistic
               title="Сегодня"
-              value={Math.round(statistics.today)}
-              precision={0}
+              value={statistics.today}
+              formatter={(value) => formatHours(Number(value))}
               suffix="ч"
               prefix={<ClockCircleOutlined />}
             />
@@ -224,8 +272,8 @@ export const WorkTimePage = () => {
           <Card>
             <Statistic
               title="На этой неделе"
-              value={Math.round(statistics.thisWeek)}
-              precision={0}
+              value={statistics.thisWeek}
+              formatter={(value) => formatHours(Number(value))}
               suffix="ч"
               prefix={<ClockCircleOutlined />}
             />
@@ -235,8 +283,8 @@ export const WorkTimePage = () => {
           <Card>
             <Statistic
               title="В этом месяце"
-              value={Math.round(statistics.thisMonth)}
-              precision={0}
+              value={statistics.thisMonth}
+              formatter={(value) => formatHours(Number(value))}
               suffix="ч"
               prefix={<ClockCircleOutlined />}
             />
@@ -246,8 +294,8 @@ export const WorkTimePage = () => {
           <Card>
             <Statistic
               title="Всего"
-              value={Math.round(statistics.total)}
-              precision={0}
+              value={statistics.total}
+              formatter={(value) => formatHours(Number(value))}
               suffix="ч"
               prefix={<ClockCircleOutlined />}
             />
@@ -280,6 +328,7 @@ export const WorkTimePage = () => {
         footer={null}
       >
         <Form
+          name="create-time-entry"
           form={createForm}
           layout="vertical"
           onFinish={handleCreateRecord}
@@ -298,7 +347,7 @@ export const WorkTimePage = () => {
             name="projectId"
             rules={[{ required: true, message: "Выберите проект" }]}
           >
-            <Select placeholder="Выберите проект">
+            <Select showSearch optionFilterProp="children" placeholder="Выберите проект">
               {projects?.map((project) => (
                 <Option key={project.id} value={project.id}>
                   {project.name}
@@ -310,31 +359,15 @@ export const WorkTimePage = () => {
           <Form.Item
             label="Количество часов"
             name="hours"
-            rules={[
-              { required: true, message: "Введите количество часов" },
-              {
-                type: "number",
-                min: 1,
-                max: 23,
-                message: "От 1 до 23 часов",
-              },
-              {
-                validator: (_, value) => {
-                  if (value && !Number.isInteger(value)) {
-                    return Promise.reject(new Error("Только целые числа"));
-                  }
-                  return Promise.resolve();
-                },
-              },
-            ]}
+            rules={hoursRules}
           >
             <InputNumber
               style={{ width: "100%" }}
-              min={1}
-              max={23}
-              step={1}
+              min={MIN_HOURS}
+              max={MAX_HOURS}
+              step={0.01}
               placeholder="8"
-              precision={0}
+              precision={2}
             />
           </Form.Item>
 
@@ -348,7 +381,7 @@ export const WorkTimePage = () => {
             >
               Отмена
             </Button>
-            <Button type="primary" htmlType="submit">
+            <Button type="primary" htmlType="submit" loading={isCreatePending}>
               Создать
             </Button>
           </Form.Item>
@@ -366,7 +399,7 @@ export const WorkTimePage = () => {
         }}
         footer={null}
       >
-        <Form form={editForm} layout="vertical" onFinish={handleUpdateRecord}>
+        <Form name="edit-time-entry" form={editForm} layout="vertical" onFinish={handleUpdateRecord}>
           <Form.Item
             label="Дата"
             name="date"
@@ -378,31 +411,15 @@ export const WorkTimePage = () => {
           <Form.Item
             label="Количество часов"
             name="hours"
-            rules={[
-              { required: true, message: "Введите количество часов" },
-              {
-                type: "number",
-                min: 1,
-                max: 23,
-                message: "От 1 до 23 часов",
-              },
-              {
-                validator: (_, value) => {
-                  if (value && !Number.isInteger(value)) {
-                    return Promise.reject(new Error("Только целые числа"));
-                  }
-                  return Promise.resolve();
-                },
-              },
-            ]}
+            rules={hoursRules}
           >
             <InputNumber
               style={{ width: "100%" }}
-              min={1}
-              max={23}
-              step={1}
+              min={MIN_HOURS}
+              max={MAX_HOURS}
+              step={0.01}
               placeholder="8"
-              precision={0}
+              precision={2}
             />
           </Form.Item>
 
@@ -417,7 +434,7 @@ export const WorkTimePage = () => {
             >
               Отмена
             </Button>
-            <Button type="primary" htmlType="submit">
+            <Button type="primary" htmlType="submit" loading={isUpdatePending}>
               Сохранить
             </Button>
           </Form.Item>

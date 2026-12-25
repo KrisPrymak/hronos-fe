@@ -44,7 +44,7 @@ export const useUsersMutations = () => {
           placement: "topLeft",
           duration: 4.5,
         });
-        mutate([USERS_KEYS.getUsers]);
+        void mutate((key) => Array.isArray(key) && key[0] === USERS_KEYS.getUsers);
       },
       onError: (error: unknown) => {
         const errorMessage = extractErrorMessage(
@@ -65,18 +65,14 @@ export const useUsersMutations = () => {
     USERS_KEYS.updateUser,
     updateUserRequest,
     {
-      onSuccess: (_data, _key, config) => {
+      onSuccess: (user) => {
         notificationApi.success({
           message: USERS_NOTIFICATIONS.updateUserSuccess,
           placement: "topLeft",
           duration: 4.5,
         });
-        mutate([USERS_KEYS.getUsers]);
-        // Получаем userId из аргументов, переданных в trigger
-        const userId = (config as { arg?: { id: string } })?.arg?.id;
-        if (userId) {
-          mutate([USERS_KEYS.getUserById, userId]);
-        }
+        void mutate((key) => Array.isArray(key) && key[0] === USERS_KEYS.getUsers);
+        void mutate([USERS_KEYS.getUserById, String(user.id)], user, { revalidate: false });
       },
       onError: (error: unknown) => {
         const errorMessage = extractErrorMessage(
@@ -103,7 +99,7 @@ export const useUsersMutations = () => {
           placement: "topLeft",
           duration: 4.5,
         });
-        mutate([USERS_KEYS.getUsers]);
+        void mutate((key) => Array.isArray(key) && key[0] === USERS_KEYS.getUsers);
       },
       onError: (error: unknown) => {
         const errorMessage = extractErrorMessage(

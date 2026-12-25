@@ -1,12 +1,11 @@
 import axios from "axios";
 
 import { BaseUrl } from "../base-url";
-import { refreshTokenApiService } from "../refresh-token-api-service/refresh-token-api-service";
 
 import type { ErrorResponse } from "./base-api-types";
 import type { AxiosError, AxiosInstance, AxiosRequestConfig } from "axios";
 
-import { clearAuthTokens } from "$shared/helpers/utils/get-auth-token";
+import { clearAuthTokens, getAuthHeader } from "$shared/helpers/utils/get-auth-token";
 
 export type CustomError = Error | AxiosError<ErrorResponse>;
 
@@ -22,27 +21,25 @@ export class BaseApiService {
       //   withCredentials: true,
     });
 
-    this.axiosInstance.interceptors.request.use(
-      refreshTokenApiService.refreshTokenInterceptor,
-      (error) => Promise.reject(error)
-    );
+    this.axiosInstance.interceptors.request.use((config) => {
+      if (!config.url?.startsWith("/auth/")) {
+        const authorization = getAuthHeader()?.Authorization;
+        if (authorization) {
+          config.headers.set("Authorization", authorization);
+        }
+      }
+      return config;
+    });
   }
 
-  handleErrorApi(error: AxiosError<ErrorResponse>, method?: string) {
-    if (axios.isAxiosError(error)) {
-      const status = error.response?.status;
-
-      if (status === 401) {
-        // При ошибке 401 всегда перенаправляем на логин
-        clearAuthTokens();
-        window.location.href = "/login";
-        return;
-      }
-
-      if (status === 403 && method === "GET") {
-        window.location.href = "/no-access";
-        return;
-      }
+  handleErrorApi(error: AxiosError<ErrorResponse>) {
+    if (
+      axios.isAxiosError(error) &&
+      error.response?.status === 401 &&
+      !error.config?.url?.startsWith("/auth/")
+    ) {
+      clearAuthTokens();
+      window.location.replace("/login");
     }
   }
 
@@ -57,7 +54,7 @@ export class BaseApiService {
 
       return response.data;
     } catch (error) {
-      this.handleErrorApi(error as AxiosError<ErrorResponse>, "GET");
+      this.handleErrorApi(error as AxiosError<ErrorResponse>);
       throw error;
     }
   }

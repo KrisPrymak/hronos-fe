@@ -4,9 +4,9 @@ export type TimeTracking = {
   hours: number;
   userId: number;
   projectId: number;
-  // TODO: в нест приложении убрать user и/или project поле, оно лишнее
+  project?: { name: string };
 };
 
-export type CreateTimeTrackingDto = Omit<TimeTracking, "id">;
+export type CreateTimeTrackingDto = Pick<TimeTracking, "projectId" | "date" | "hours">;
 
 export type UpdateTimeTrackingDto = Pick<TimeTracking, "hours" | "date">;

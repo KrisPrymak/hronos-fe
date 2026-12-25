@@ -1,6 +1,5 @@
 import { jwtDecode } from "jwt-decode";
 
-import type { AuthTokenData } from "$shared/api/refresh-token-api-service/refresh-token-types";
 import type { AccountTokens } from "$shared/types/account-tokens";
 
 export const setAuthTokens = (tokens: AccountTokens) => {
@@ -49,8 +48,6 @@ export const getAuthTokens = (): AccountTokens | undefined => {
         parsed.token ||
         parsed.access_token ||
         parsed.access,
-      refreshToken:
-        parsed.refreshToken || parsed.refresh_token || parsed.refresh,
     };
 
     return normalized;
@@ -66,7 +63,7 @@ export const getUserId = (): number | null => {
   }
 
   try {
-    const decoded = jwtDecode<AuthTokenData>(tokens.accessToken);
+    const decoded = jwtDecode<{ AccountId?: number }>(tokens.accessToken);
 
     // Проверяем разные возможные поля для userId (может быть строкой или числом)
     const accountIdValue =

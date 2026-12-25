@@ -3,15 +3,16 @@ import useSWR from "swr";
 import { timeTrackingApiService } from "../time-tracking-api-service";
 import { TIME_TRACKING_KEYS } from "../time-tracking-url";
 
-export const useTimeTrackingQuery = () => {
-  const { data, isLoading } = useSWR([TIME_TRACKING_KEYS.getTimeTracking], () =>
-    timeTrackingApiService.getTimeTracking()
+import { getUserId } from "@/shared/helpers/utils/get-auth-token";
+
+export const useMyTimeTrackingQuery = () => {
+  const userId = getUserId();
+  const { data, isLoading, error, mutate } = useSWR(
+    userId ? [TIME_TRACKING_KEYS.getMyTimeTracking, userId] : null,
+    () => timeTrackingApiService.getMyTimeTracking()
   );
 
-  return {
-    isLoading,
-    timeTracking: data,
-  };
+  return { isLoading, error, reload: mutate, timeTracking: data };
 };
 
 export const useTimeTrackingByUserIdQuery = (userId: number) => {

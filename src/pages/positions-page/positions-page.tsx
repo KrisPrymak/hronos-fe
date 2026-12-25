@@ -1,8 +1,8 @@
 import { IdcardOutlined } from "@ant-design/icons";
 import { Typography, Table, Space, Avatar } from "antd";
-import type { ColumnsType } from "antd/es/table";
 
 import type { Position } from "@/shared/api/positions-api-service/positions-types";
+import type { ColumnsType } from "antd/es/table";
 
 import { usePositionsQuery } from "@/shared/api";
 

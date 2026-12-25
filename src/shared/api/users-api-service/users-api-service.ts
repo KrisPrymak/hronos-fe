@@ -2,12 +2,15 @@ import { BaseApiService } from "../base-api-service/base-api-service";
 
 import { USERS_URL } from "./users-url";
 
-import type { User, CreateUserDto, UpdateUserDto } from "./users-types";
+import type { User, UserPage, CreateUserDto, UpdateUserDto } from "./users-types";
 
 class UsersApiService extends BaseApiService {
-  async getUsers(params?: { page?: number; limit?: number }) {
-    // TODO: Починить на беке приходит просто массив, а не постранично
-    return this.get<User[]>(USERS_URL.users, params);
+  async getUsers() {
+    return this.get<User[]>(USERS_URL.users);
+  }
+
+  async getUsersPage(page: number, limit: number) {
+    return this.get<UserPage>(USERS_URL.users, { page, limit });
   }
 
   async getUserById(id: string) {
@@ -50,8 +53,12 @@ class UsersApiService extends BaseApiService {
 
     formData.append("name", user.name);
     formData.append("email", user.email);
+    formData.append("password", user.password);
     formData.append("departmentId", user.departmentId);
     formData.append("positionId", user.positionId);
+    if (user.role) {
+      formData.append("role", user.role);
+    }
 
     if (user.file) {
       formData.append("file", user.file);

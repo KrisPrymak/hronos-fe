@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useMemo, useState } from "react";
 
 import { UserOutlined, SaveOutlined, UploadOutlined } from "@ant-design/icons";
@@ -119,15 +118,13 @@ export const ProfilePage = () => {
     };
   }, [previewUrl]);
 
-  const onFinish = async (values: any) => {
+  const onFinish = async (values: { name: string; email: string }) => {
     if (!userId) return;
 
     try {
       const updateData = {
         name: values.name,
         email: values.email,
-        departmentId: values.departmentId,
-        positionId: values.positionId,
         file:
           fileList.length > 0 ? (fileList[0].originFileObj as File) : undefined,
       };
@@ -240,10 +237,10 @@ export const ProfilePage = () => {
                   <Form.Item
                     label="Должность"
                     name="positionId"
-                    rules={[{ required: true, message: "Выберите должность" }]}
                   >
                     <Select
-                      placeholder="Выберите должность"
+                      disabled
+                      placeholder="Должность не указана"
                       loading={isLoadingPositions}
                       notFoundContent={
                         isLoadingPositions ? "Загрузка..." : "Нет данных"
@@ -261,10 +258,10 @@ export const ProfilePage = () => {
                   <Form.Item
                     label="Отдел"
                     name="departmentId"
-                    rules={[{ required: true, message: "Выберите отдел" }]}
                   >
                     <Select
-                      placeholder="Выберите отдел"
+                      disabled
+                      placeholder="Отдел не указан"
                       loading={isLoadingDepartments}
                       notFoundContent={
                         isLoadingDepartments ? "Загрузка..." : "Нет данных"

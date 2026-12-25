@@ -10,6 +10,7 @@ import type {
   UpdateTimeTrackingDto,
 } from "../time-tracking-types";
 
+import { getUserId } from "@/shared/helpers/utils/get-auth-token";
 import {
   showSuccessNotification,
   showErrorNotification,
@@ -39,8 +40,9 @@ async function deleteTimeTrackingRequest(
 
 export const useTimeTrackingMutations = () => {
   const { mutate } = useSWRConfig();
+  const userId = getUserId();
 
-  const { trigger: createTimeTracking } = useSWRMutation(
+  const { trigger: createTimeTracking, isMutating: isCreatePending } = useSWRMutation(
     TIME_TRACKING_KEYS.createTimeTracking,
     createTimeTrackingRequest,
     {
@@ -48,7 +50,7 @@ export const useTimeTrackingMutations = () => {
         showSuccessNotification(
           TIME_TRACKING_NOTIFICATIONS.createTimeTrackingSuccess
         );
-        mutate([TIME_TRACKING_KEYS.getTimeTracking]);
+        void mutate([TIME_TRACKING_KEYS.getMyTimeTracking, userId]);
       },
       onError: (error: unknown) => {
         showErrorNotification(
@@ -60,7 +62,7 @@ export const useTimeTrackingMutations = () => {
     }
   );
 
-  const { trigger: updateTimeTracking } = useSWRMutation(
+  const { trigger: updateTimeTracking, isMutating: isUpdatePending } = useSWRMutation(
     TIME_TRACKING_KEYS.updateTimeTracking,
     updateTimeTrackingRequest,
     {
@@ -68,7 +70,7 @@ export const useTimeTrackingMutations = () => {
         showSuccessNotification(
           TIME_TRACKING_NOTIFICATIONS.updateTimeTrackingSuccess
         );
-        mutate([TIME_TRACKING_KEYS.getTimeTracking]);
+        void mutate([TIME_TRACKING_KEYS.getMyTimeTracking, userId]);
       },
       onError: (error: unknown) => {
         showErrorNotification(
@@ -80,7 +82,7 @@ export const useTimeTrackingMutations = () => {
     }
   );
 
-  const { trigger: deleteTimeTracking } = useSWRMutation(
+  const { trigger: deleteTimeTracking, isMutating: isDeletePending } = useSWRMutation(
     TIME_TRACKING_KEYS.deleteTimeTracking,
     deleteTimeTrackingRequest,
     {
@@ -88,7 +90,7 @@ export const useTimeTrackingMutations = () => {
         showSuccessNotification(
           TIME_TRACKING_NOTIFICATIONS.deleteTimeTrackingSuccess
         );
-        mutate([TIME_TRACKING_KEYS.getTimeTracking]);
+        void mutate([TIME_TRACKING_KEYS.getMyTimeTracking, userId]);
       },
       onError: (error: unknown) => {
         showErrorNotification(
@@ -102,7 +104,10 @@ export const useTimeTrackingMutations = () => {
 
   return {
     createTimeTracking,
+    isCreatePending,
     updateTimeTracking,
+    isUpdatePending,
     deleteTimeTracking,
+    isDeletePending,
   };
 };

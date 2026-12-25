@@ -2,13 +2,16 @@ import { BaseApiService } from "../base-api-service/base-api-service";
 
 import { REPORTS_URL } from "./reports-url";
 
+import type { FeedbackReportRow, ProjectReportRow, TimeReportRow, UserReportRow } from "./reports-types";
+
+
 class ReportsApiService extends BaseApiService {
   async getUsersCsv() {
     return this.get<string>(REPORTS_URL.usersCsv);
   }
 
   getUsersJson() {
-    return this.get<string>(REPORTS_URL.usersJson);
+    return this.get<UserReportRow[]>(REPORTS_URL.usersJson);
   }
 
   getProjectsCsv() {
@@ -16,7 +19,7 @@ class ReportsApiService extends BaseApiService {
   }
 
   getProjectsJson() {
-    return this.get<string>(REPORTS_URL.projectsJson);
+    return this.get<ProjectReportRow[]>(REPORTS_URL.projectsJson);
   }
 
   getFeedbackCsv() {
@@ -24,8 +27,13 @@ class ReportsApiService extends BaseApiService {
   }
 
   getFeedbackJson() {
-    return this.get<string>(REPORTS_URL.feedbackJson);
+    return this.get<FeedbackReportRow[]>(REPORTS_URL.feedbackJson);
   }
+
+  getTimeReport(from: string, to: string) {
+    return this.get<TimeReportRow[]>(REPORTS_URL.timeReport, { from, to });
+  }
+
 }
 
 export const reportsApiService = new ReportsApiService();
