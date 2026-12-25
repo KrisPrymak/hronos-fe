@@ -59,24 +59,7 @@ export const useAuthMutations = () => {
         });
         navigate("/");
       },
-      onError: (error: unknown) => {
-        const axiosError = error as {
-          response?: { status?: number; data?: { message?: string } };
-        };
-        const status = axiosError?.response?.status;
-        const errorMessage =
-          axiosError?.response?.data?.message ||
-          AUTH_NOTIFICATIONS.registerError;
 
-        const finalMessage =
-          status === 409 ? AUTH_NOTIFICATIONS.registerConflict : errorMessage;
-
-        notificationApi.error({
-          message: finalMessage,
-          placement: "topLeft",
-          duration: 4.5,
-        });
-      },
     }
   );
 

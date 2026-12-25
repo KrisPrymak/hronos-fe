@@ -1,25 +1,33 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { UserOutlined, MailOutlined, LockOutlined } from "@ant-design/icons";
-import { Typography, Card, Form, Input, Button, Select } from "antd";
+import { Typography, Card, Form, Input, Button, Select, Alert } from "antd";
 import { Link, useNavigate } from "react-router-dom";
 
 import styles from "./register-page.module.scss";
 
 import { useDepartmentsQuery, usePositionsQuery } from "@/shared/api";
 import { useAuthMutations } from "@/shared/api/auth-api-service";
-import { Loading } from "@/shared/components";
+import { AUTH_NOTIFICATIONS } from "@/shared/api/auth-api-service/auth-notifications";
 import { getAuthTokens } from "@/shared/helpers/utils/get-auth-token";
+import { extractErrorMessage } from "@/shared/helpers/utils/notification-helper";
 
 const { Title } = Typography;
 const { Option } = Select;
 
 export const RegisterPage = () => {
   const navigate = useNavigate();
+  const [registrationError, setRegistrationError] = useState<string>();
   const { register, isRegistering } = useAuthMutations();
-  const { departments, isLoading: isLoadingDepartments } =
-    useDepartmentsQuery();
-  const { positions, isLoading: isLoadingPositions } = usePositionsQuery();
+  const {
+    departments, isLoading: isLoadingDepartments, error: departmentsError, reload: reloadDepartments,
+  } = useDepartmentsQuery();
+  const {
+    positions, isLoading: isLoadingPositions, error: positionsError, reload: reloadPositions,
+  } = usePositionsQuery();
+  const loadingCatalogs = isLoadingDepartments || isLoadingPositions;
+  const catalogError = departmentsError || positionsError;
+  const missingCatalogs = !departments?.length || !positions?.length;
 
   useEffect(() => {
     // Если пользователь уже авторизован, перенаправляем на главную
@@ -36,6 +44,7 @@ export const RegisterPage = () => {
     departmentId: number;
     positionId: number;
   }) => {
+    setRegistrationError(undefined);
     try {
       await register({
         name: values.name,
@@ -44,16 +53,18 @@ export const RegisterPage = () => {
         departmentId: Number(values.departmentId),
         positionId: String(values.positionId),
       });
-    } catch {
-      // Ошибка уже обработана в хуке
+    } catch (error) {
+      const response = (error as { response?: { status?: number } })?.response;
+      const status = response?.status;
+      setRegistrationError(
+        status === 409
+          ? AUTH_NOTIFICATIONS.registerConflict
+          : !status || status >= 500
+            ? "Не удалось связаться с сервисом регистрации. Попробуйте ещё раз."
+            : extractErrorMessage(error, AUTH_NOTIFICATIONS.registerError),
+      );
     }
   };
-
-  const isLoading = isLoadingDepartments || isLoadingPositions;
-
-  if (isLoading) {
-    return <Loading text="Загрузка данных..." />;
-  }
 
   return (
     <div className={styles.registerPage}>
@@ -61,6 +72,23 @@ export const RegisterPage = () => {
         <Title level={2} className={styles.title}>
           Регистрация
         </Title>
+
+        {catalogError ? (
+          <Alert
+            type="error"
+            showIcon
+            message="Не удалось загрузить отделы и должности"
+            action={<Button onClick={() => void Promise.all([reloadDepartments(), reloadPositions()])}>Повторить</Button>}
+            className={styles.status}
+          />
+        ) : !loadingCatalogs && missingCatalogs && (
+          <Alert
+            type="info"
+            showIcon
+            message="Для регистрации администратор должен добавить отдел и должность."
+            className={styles.status}
+          />
+        )}
 
         <Form layout="vertical" onFinish={onFinish} className={styles.form}>
           <Form.Item
@@ -144,6 +172,7 @@ export const RegisterPage = () => {
               placeholder="Выберите отдел"
               size="large"
               loading={isLoadingDepartments}
+              disabled={!departments?.length}
             >
               {departments?.map((department) => (
                 <Option key={department.id} value={department.id}>
@@ -162,6 +191,7 @@ export const RegisterPage = () => {
               placeholder="Выберите должность"
               size="large"
               loading={isLoadingPositions}
+              disabled={!positions?.length}
             >
               {positions?.map((position) => (
                 <Option key={position.id} value={position.id}>
@@ -171,6 +201,9 @@ export const RegisterPage = () => {
             </Select>
           </Form.Item>
 
+          {registrationError && (
+            <Alert type="error" showIcon message={registrationError} className={styles.status} />
+          )}
           <Form.Item>
             <Button
               type="primary"
@@ -178,6 +211,7 @@ export const RegisterPage = () => {
               size="large"
               block
               loading={isRegistering}
+              disabled={missingCatalogs}
               className={styles.submitButton}
             >
               Зарегистрироваться
