@@ -6,7 +6,19 @@
   .quick-actions {
     margin-bottom: 32px;
 
+    .action-link {
+      display: block;
+      height: 100%;
+      border-radius: var(--border-radius);
+
+      &:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 3px;
+      }
+    }
+
     .action-card {
+      height: 100%;
       border: 1px solid var(--border-color);
       transition: all 0.3s ease;
       cursor: pointer;

@@ -15,7 +15,7 @@ import {
   Col,
   Statistic,
 } from "antd";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import styles from "./admin-page.module.scss";
 
@@ -29,8 +29,45 @@ import { useUserRole } from "@/shared/hooks/use-user-role";
 
 const { Title, Text } = Typography;
 
+const quickActions = [
+  {
+    path: "/admin/users",
+    title: "Управление пользователями",
+    description: "Создание, редактирование и архивирование пользователей",
+    Icon: UserOutlined,
+    superAdmin: true,
+  },
+  {
+    path: "/admin/departments",
+    title: "Управление департаментами",
+    description: "Создание, редактирование и удаление департаментов",
+    Icon: ApartmentOutlined,
+    superAdmin: true,
+  },
+  {
+    path: "/admin/positions",
+    title: "Управление должностями",
+    description: "Создание, редактирование и удаление должностей",
+    Icon: IdcardOutlined,
+    superAdmin: true,
+  },
+  {
+    path: "/admin/projects",
+    title: "Управление проектами",
+    description: "Создание, редактирование и архивирование проектов",
+    Icon: ProjectOutlined,
+    superAdmin: true,
+  },
+  {
+    path: "/admin/news",
+    title: "Управление новостями",
+    description: "Создание, редактирование и удаление новостей",
+    Icon: SettingOutlined,
+    superAdmin: false,
+  },
+];
+
 export const AdminPage = () => {
-  const navigate = useNavigate();
   const { isSuperAdmin } = useUserRole();
   const { users, isLoading: isLoadingUsers } = useUsersQuery();
   const { departments, isLoading: isLoadingDepartments } =
@@ -81,121 +118,26 @@ export const AdminPage = () => {
     <div className={styles.adminPage}>
       <Title level={2}>Панель администратора</Title>
 
-      {/* Быстрые действия */}
       <Card title="Быстрые действия" className={styles.quickActions}>
         <Row gutter={[16, 16]}>
-          {isSuperAdmin && (
-          <Col xs={24} sm={12} md={8}>
-            <Card
-              hoverable
-              className={styles.actionCard}
-              onClick={() => navigate("/admin/users")}
-            >
-              <div className={styles.actionContent}>
-                <UserOutlined className={styles.actionIcon} />
-                <div>
-                  <Title level={4} className={styles.actionTitle}>
-                    Управление пользователями
-                  </Title>
-                  <Text type="secondary">
-                    Создание, редактирование и удаление пользователей
-                  </Text>
-                </div>
-                <ArrowRightOutlined className={styles.arrowIcon} />
-              </div>
-            </Card>
-          </Col>
-          )}
-          {isSuperAdmin && (
-          <Col xs={24} sm={12} md={8}>
-            <Card
-              hoverable
-              className={styles.actionCard}
-              onClick={() => navigate("/admin/departments")}
-            >
-              <div className={styles.actionContent}>
-                <ApartmentOutlined className={styles.actionIcon} />
-                <div>
-                  <Title level={4} className={styles.actionTitle}>
-                    Управление департаментами
-                  </Title>
-                  <Text type="secondary">
-                    Создание, редактирование и удаление департаментов
-                  </Text>
-                </div>
-                <ArrowRightOutlined className={styles.arrowIcon} />
-              </div>
-            </Card>
-          </Col>
-          )}
-          {isSuperAdmin && (
-          <Col xs={24} sm={12} md={8}>
-            <Card
-              hoverable
-              className={styles.actionCard}
-              onClick={() => navigate("/admin/positions")}
-            >
-              <div className={styles.actionContent}>
-                <IdcardOutlined className={styles.actionIcon} />
-                <div>
-                  <Title level={4} className={styles.actionTitle}>
-                    Управление должностями
-                  </Title>
-                  <Text type="secondary">
-                    Создание, редактирование и удаление должностей
-                  </Text>
-                </div>
-                <ArrowRightOutlined className={styles.arrowIcon} />
-              </div>
-            </Card>
-          </Col>
-          )}
-          {isSuperAdmin && (
-          <Col xs={24} sm={12} md={8}>
-            <Card
-              hoverable
-              className={styles.actionCard}
-              onClick={() => navigate("/admin/projects")}
-            >
-              <div className={styles.actionContent}>
-                <ProjectOutlined className={styles.actionIcon} />
-                <div>
-                  <Title level={4} className={styles.actionTitle}>
-                    Управление проектами
-                  </Title>
-                  <Text type="secondary">
-                    Создание, редактирование и удаление проектов
-                    </Text>
+          {quickActions.filter((action) => !action.superAdmin || isSuperAdmin).map((action) => (
+            <Col key={action.path} xs={24} sm={12} xl={8}>
+              <Link to={action.path} className={styles.actionLink}>
+                <Card hoverable className={styles.actionCard}>
+                  <div className={styles.actionContent}>
+                    <action.Icon aria-hidden="true" className={styles.actionIcon} />
+                    <div>
+                      <Title level={4} className={styles.actionTitle}>{action.title}</Title>
+                      <Text type="secondary">{action.description}</Text>
+                    </div>
+                    <ArrowRightOutlined aria-hidden="true" className={styles.arrowIcon} />
                   </div>
-                  <ArrowRightOutlined className={styles.arrowIcon} />
-                </div>
-              </Card>
+                </Card>
+              </Link>
             </Col>
-          )}
-          <Col xs={24} sm={12} md={8}>
-            <Card
-              hoverable
-              className={styles.actionCard}
-              onClick={() => navigate("/admin/news")}
-            >
-              <div className={styles.actionContent}>
-                <SettingOutlined className={styles.actionIcon} />
-                <div>
-                  <Title level={4} className={styles.actionTitle}>
-                    Управление новостями
-                  </Title>
-                  <Text type="secondary">
-                    Создание, редактирование и удаление новостей
-                  </Text>
-                </div>
-                <ArrowRightOutlined className={styles.arrowIcon} />
-              </div>
-            </Card>
-          </Col>
+          ))}
         </Row>
       </Card>
-
-      {/* Существующий контент - статистика */}
 
       <Row gutter={[16, 16]} className={styles.statsGrid}>
         {systemStats.map((stat, index) => (
