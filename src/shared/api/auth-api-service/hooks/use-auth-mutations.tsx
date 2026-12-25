@@ -185,14 +185,6 @@ export const useAuthMutations = () => {
 
   const { trigger: forgotPassword, isMutating: isForgotPasswordLoading } =
     useSWRMutation(AUTH_KEYS.forgotPassword, forgotPasswordRequest, {
-      onSuccess: (data) => {
-        notificationApi.success({
-          message: "Ссылка для сброса пароля отправлена",
-          description: data.message,
-          placement: "topLeft",
-          duration: 4.5,
-        });
-      },
       onError: (error: unknown) => {
         const axiosError = error as {
           response?: { data?: { message?: string } };

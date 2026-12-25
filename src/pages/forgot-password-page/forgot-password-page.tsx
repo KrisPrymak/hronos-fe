@@ -11,15 +11,13 @@ import { useAuthMutations } from "@/shared/api/auth-api-service";
 const { Title, Text } = Typography;
 
 export const ForgotPasswordPage = () => {
-  const [token, setToken] = useState<string>("");
+  const [confirmation, setConfirmation] = useState("");
   const { forgotPassword, isForgotPasswordLoading } = useAuthMutations();
 
   const onFinish = async (values: { email: string }) => {
     try {
       const response = await forgotPassword(values);
-      if (response && response.token) {
-        setToken(response.token);
-      }
+      setConfirmation(response.message);
     } catch {
       // Ошибка уже обработана в хуке
     }
@@ -32,10 +30,10 @@ export const ForgotPasswordPage = () => {
           Восстановление пароля
         </Title>
 
-        {!token ? (
+        {!confirmation ? (
           <>
             <Text type="secondary" className={styles.description}>
-              Введите ваш email, и мы отправим вам токен для сброса пароля
+              Введите email, чтобы получить ссылку для сброса пароля.
             </Text>
 
             <Form
@@ -68,7 +66,7 @@ export const ForgotPasswordPage = () => {
                   loading={isForgotPasswordLoading}
                   className={styles.submitButton}
                 >
-                  Получить токен
+                  Отправить ссылку
                 </Button>
               </Form.Item>
 
@@ -79,32 +77,8 @@ export const ForgotPasswordPage = () => {
           </>
         ) : (
           <>
-            <Alert
-              message="Токен получен!"
-              description={
-                <div>
-                  <Text>
-                    Скопируйте токен ниже и используйте его на странице сброса
-                    пароля:
-                  </Text>
-                  <div className={styles.tokenContainer}>
-                    <Text code copyable className={styles.token}>
-                      {token}
-                    </Text>
-                  </div>
-                </div>
-              }
-              type="success"
-              showIcon
-              style={{ marginBottom: 24 }}
-            />
-
+            <Alert message={confirmation} type="success" showIcon />
             <div className={styles.actions}>
-              <Link to={`/reset-password?token=${token}`}>
-                <Button type="primary" size="large" block>
-                  Перейти к сбросу пароля
-                </Button>
-              </Link>
               <Link to="/login">
                 <Button size="large" block style={{ marginTop: 12 }}>
                   Вернуться к входу

@@ -18,7 +18,6 @@ export type ForgotPasswordDto = {
 };
 
 export type ForgotPasswordResponse = {
-  token: string;
   message: string;
 };
 
