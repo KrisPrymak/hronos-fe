@@ -15,12 +15,13 @@ export const useUsersCsvQuery = () => {
 };
 
 export const useUsersJsonQuery = () => {
-  const { data, isLoading } = useSWR([REPORTS_KEYS.getUsersJson], () =>
+  const { data, isLoading, error } = useSWR([REPORTS_KEYS.getUsersJson], () =>
     reportsApiService.getUsersJson()
   );
 
   return {
     isLoading,
+    error,
     usersJson: data,
   };
 };
@@ -37,12 +38,13 @@ export const useProjectsCsvQuery = () => {
 };
 
 export const useProjectsJsonQuery = () => {
-  const { data, isLoading } = useSWR([REPORTS_KEYS.getProjectsJson], () =>
+  const { data, isLoading, error } = useSWR([REPORTS_KEYS.getProjectsJson], () =>
     reportsApiService.getProjectsJson()
   );
 
   return {
     isLoading,
+    error,
     projectsJson: data,
   };
 };
@@ -59,12 +61,13 @@ export const useFeedbackCsvQuery = () => {
 };
 
 export const useFeedbackJsonQuery = () => {
-  const { data, isLoading } = useSWR([REPORTS_KEYS.getFeedbackJson], () =>
+  const { data, isLoading, error } = useSWR([REPORTS_KEYS.getFeedbackJson], () =>
     reportsApiService.getFeedbackJson()
   );
 
   return {
     isLoading,
+    error,
     feedbackJson: data,
   };
 };

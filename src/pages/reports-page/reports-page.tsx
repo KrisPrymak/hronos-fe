@@ -3,7 +3,7 @@ import {
   ProjectOutlined,
   CommentOutlined,
 } from "@ant-design/icons";
-import { Typography, Button, message } from "antd";
+import { Alert, Typography, Button, message } from "antd";
 import { Link } from "react-router-dom";
 
 import { downloadPdf } from "./download-pdf";
@@ -20,9 +20,9 @@ const { Title } = Typography;
 type ReportType = "users" | "projects" | "feedback";
 
 export const ReportsPage = () => {
-  const { usersJson } = useUsersJsonQuery();
-  const { projectsJson } = useProjectsJsonQuery();
-  const { feedbackJson } = useFeedbackJsonQuery();
+  const { usersJson, isLoading: usersLoading, error: usersError } = useUsersJsonQuery();
+  const { projectsJson, isLoading: projectsLoading, error: projectsError } = useProjectsJsonQuery();
+  const { feedbackJson, isLoading: feedbackLoading, error: feedbackError } = useFeedbackJsonQuery();
 
   const downloadReportJSON = (type: ReportType) => {
     const jsonDataMap = {
@@ -91,6 +91,12 @@ export const ReportsPage = () => {
     }
   };
 
+  const reportState = {
+    users: { data: usersJson, loading: usersLoading, error: usersError },
+    projects: { data: projectsJson, loading: projectsLoading, error: projectsError },
+    feedback: { data: feedbackJson, loading: feedbackLoading, error: feedbackError },
+  };
+
   const reports: { type: ReportType; title: string; icon: React.ReactNode }[] =
     [
       {
@@ -128,6 +134,10 @@ export const ReportsPage = () => {
           Доступные отчеты
         </Title>
 
+        {reports.filter(({ type }) => reportState[type].error).map((report) => (
+          <Alert key={report.type} type="error" showIcon message={`Не удалось загрузить отчет «${report.title}»`} />
+        ))}
+
         <div className={styles.reportsGrid}>
           {reports.map((report) => (
             <Button
@@ -135,6 +145,8 @@ export const ReportsPage = () => {
               type="default"
               size="large"
               icon={report.icon}
+              loading={reportState[report.type].loading}
+              disabled={!reportState[report.type].data}
               className={styles.reportButton}
               onClick={() => downloadReportJSON(report.type)}
             >
@@ -149,6 +161,8 @@ export const ReportsPage = () => {
               type="default"
               size="large"
               icon={report.icon}
+              loading={reportState[report.type].loading}
+              disabled={!reportState[report.type].data}
               className={styles.reportButton}
               onClick={() => downloadReportPDF(report.type)}
             >
