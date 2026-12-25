@@ -1,6 +1,8 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useState } from "react";
+
 import { MessageOutlined, UserOutlined, SendOutlined } from "@ant-design/icons";
 import {
+  Alert,
   Typography,
   Card,
   Form,
@@ -15,19 +17,33 @@ import {
 
 import styles from "./feedback-page.module.scss";
 
+import type { FeedbackRating } from "@/shared/api/feedback-api-service/feedback-types";
+
 import { BaseUrl } from "@/shared/api/base-url";
 import {
   useFeedbackMutations,
   useFeedbackQuery,
 } from "@/shared/api/feedback-api-service";
+import { FEEDBACK_NOTIFICATIONS } from "@/shared/api/feedback-api-service/feedback-notifications";
+import { hasRole } from "@/shared/helpers/utils/get-user-role";
+import { extractErrorMessage } from "@/shared/helpers/utils/notification-helper";
+import { Role } from "@/shared/types/role.enum";
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
+type FeedbackForm = {
+  message: string;
+  rating: FeedbackRating;
+};
+
 export const FeedbackPage = () => {
-  const [form] = Form.useForm();
-  const { createFeedback } = useFeedbackMutations();
-  const { feedback, isLoading } = useFeedbackQuery();
+  const [form] = Form.useForm<FeedbackForm>();
+  const [submitError, setSubmitError] = useState<string>();
+  const { createFeedback, isCreatingFeedback } = useFeedbackMutations();
+  const canReadFeedback = hasRole(Role.ADMIN);
+  const { feedback, error, isLoading, reload } =
+    useFeedbackQuery(canReadFeedback);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -47,13 +63,21 @@ export const FeedbackPage = () => {
         .slice(0, 10)
     : [];
 
-  const onFinish = async (values: any) => {
-    await createFeedback({
-      rating: values.rating || 5,
-      text: values.message,
-    });
+  const onFinish = async ({ message, rating }: FeedbackForm) => {
+    if (isCreatingFeedback) return;
 
-    form.resetFields();
+    setSubmitError(undefined);
+    try {
+      await createFeedback({ rating, text: message.trim() });
+      form.resetFields();
+    } catch (error) {
+      setSubmitError(
+        extractErrorMessage(
+          error,
+          FEEDBACK_NOTIFICATIONS.createFeedbackError
+        )
+      );
+    }
   };
 
   return (
@@ -71,7 +95,13 @@ export const FeedbackPage = () => {
               <Form.Item
                 label="Ваше сообщение"
                 name="message"
-                rules={[{ required: true, message: "Введите сообщение" }]}
+                rules={[
+                  {
+                    required: true,
+                    whitespace: true,
+                    message: "Введите сообщение",
+                  },
+                ]}
               >
                 <TextArea
                   rows={4}
@@ -85,13 +115,20 @@ export const FeedbackPage = () => {
                 className={styles.rateField}
                 initialValue={5}
               >
-                <Rate />
+                <Rate allowClear={false} />
               </Form.Item>
+
+              {submitError && (
+                <Form.Item>
+                  <Alert type="error" showIcon message={submitError} />
+                </Form.Item>
+              )}
 
               <Form.Item>
                 <Button
                   type="primary"
                   htmlType="submit"
+                  loading={isCreatingFeedback}
                   icon={<SendOutlined />}
                 >
                   Отправить отзыв
@@ -101,51 +138,69 @@ export const FeedbackPage = () => {
           </Card>
         </div>
 
-        <div className={styles.reviewsSection}>
-          <Card title="Последние отзывы" className={styles.reviewsCard}>
-            {isLoading ? (
-              <div className={styles.loadingContainer}>
-                <Spin />
-              </div>
-            ) : (
-            <List
-                dataSource={lastTenFeedback}
-                className={styles.reviewsList}
-              renderItem={(item) => (
-                <List.Item className={styles.reviewItem}>
-                  <List.Item.Meta
-                      avatar={
-                        <Avatar
-                          src={
-                            item.user.photo
-                              ? `${BaseUrl.API}${item.user.photo}`
-                              : undefined
-                          }
-                          icon={!item.user.photo ? <UserOutlined /> : undefined}
-                        />
-                      }
-                    title={
-                      <Space>
-                          <Text strong>{item.user.name}</Text>
-                          <Rate disabled value={item.rating} />
-                      </Space>
-                    }
-                    description={
-                      <div>
-                          <Text className={styles.reviewText}>{item.text}</Text>
-                        <br />
-                        <Text type="secondary" className={styles.reviewDate}>
-                            {formatDate(item.createdAt)}
-                        </Text>
-                      </div>
-                    }
-                  />
-                </List.Item>
+        {canReadFeedback && (
+          <div className={styles.reviewsSection}>
+            <Card title="Последние отзывы" className={styles.reviewsCard}>
+              {isLoading ? (
+                <div className={styles.loadingContainer}>
+                  <Spin />
+                </div>
+              ) : error ? (
+                <Alert
+                  type="error"
+                  showIcon
+                  message="Не удалось загрузить отзывы"
+                  action={
+                    <Button onClick={() => void reload()}>Повторить</Button>
+                  }
+                />
+              ) : (
+                <List
+                  dataSource={lastTenFeedback}
+                  className={styles.reviewsList}
+                  renderItem={(item) => (
+                    <List.Item className={styles.reviewItem}>
+                      <List.Item.Meta
+                        avatar={
+                          <Avatar
+                            src={
+                              item.user.photo
+                                ? `${BaseUrl.API}${item.user.photo}`
+                                : undefined
+                            }
+                            icon={
+                              !item.user.photo ? <UserOutlined /> : undefined
+                            }
+                          />
+                        }
+                        title={
+                          <Space>
+                            <Text strong>{item.user.name}</Text>
+                            <Rate disabled value={item.rating} />
+                          </Space>
+                        }
+                        description={
+                          <div>
+                            <Text className={styles.reviewText}>
+                              {item.text}
+                            </Text>
+                            <br />
+                            <Text
+                              type="secondary"
+                              className={styles.reviewDate}
+                            >
+                              {formatDate(item.createdAt)}
+                            </Text>
+                          </div>
+                        }
+                      />
+                    </List.Item>
+                  )}
+                />
               )}
-            />
-            )}
-          </Card>
-        </div>
+            </Card>
+          </div>
+        )}
       </div>
     </div>
   );

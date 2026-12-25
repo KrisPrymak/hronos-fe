@@ -41,10 +41,8 @@ export const useFeedbackMutations = () => {
   const { mutate } = useSWRConfig();
   const notificationApi = getSafeNotificationApi();
 
-  const { trigger: createFeedback } = useSWRMutation(
-    FEEDBACK_KEYS.createFeedback,
-    createFeedbackRequest,
-    {
+  const { trigger: createFeedback, isMutating: isCreatingFeedback } =
+    useSWRMutation(FEEDBACK_KEYS.createFeedback, createFeedbackRequest, {
       onSuccess: () => {
         notificationApi.success({
           message: FEEDBACK_NOTIFICATIONS.createFeedbackSuccess,
@@ -53,20 +51,7 @@ export const useFeedbackMutations = () => {
         });
         mutate([FEEDBACK_KEYS.getFeedback]);
       },
-      onError: (error: unknown) => {
-        const errorMessage = extractErrorMessage(
-          error,
-          FEEDBACK_NOTIFICATIONS.createFeedbackError
-        );
-        notificationApi.error({
-          message: errorMessage,
-          description: "Ошибка при создании отзыва",
-          placement: "topLeft",
-          duration: 4.5,
-        });
-      },
-    }
-  );
+    });
 
   const { trigger: readFeedback } = useSWRMutation(
     FEEDBACK_KEYS.readFeedback,
@@ -151,6 +136,7 @@ export const useFeedbackMutations = () => {
 
   return {
     createFeedback,
+    isCreatingFeedback,
     readFeedback,
     unreadFeedback,
     deleteFeedback,

@@ -7,10 +7,21 @@
 
 .formSection {
   flex: 1;
+  min-width: 0;
 }
 
 .reviewsSection {
   width: 400px;
+}
+
+@media (max-width: 767px) {
+  .container {
+    flex-direction: column;
+  }
+
+  .reviewsSection {
+    width: 100%;
+  }
 }
 
 .reviewsCard {
