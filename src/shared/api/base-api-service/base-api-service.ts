@@ -38,8 +38,11 @@ export class BaseApiService {
       error.response?.status === 401 &&
       !error.config?.url?.startsWith("/auth/")
     ) {
-      clearAuthTokens();
-      window.location.replace("/login");
+      const currentAuthorization = getAuthHeader()?.Authorization;
+      if (currentAuthorization && error.config?.headers.get("Authorization") === currentAuthorization) {
+        clearAuthTokens();
+        window.location.replace("/login");
+      }
     }
   }
 
