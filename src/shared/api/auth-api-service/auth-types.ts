@@ -1,5 +1,3 @@
-import type { AccountTokens } from "$shared/types/account-tokens";
-
 export type RegisterDto = {
   name: string;
   email: string;
@@ -26,4 +24,4 @@ export type ResetPasswordDto = {
   newPassword: string;
 };
 
-export type AuthResponse = AccountTokens;
+export type AuthResponse = string;

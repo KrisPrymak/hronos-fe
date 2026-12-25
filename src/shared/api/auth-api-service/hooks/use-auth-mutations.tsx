@@ -5,7 +5,6 @@ import { authApiService } from "../auth-api-service";
 import { AUTH_NOTIFICATIONS } from "../auth-notifications";
 import { AUTH_KEYS } from "../auth-url";
 
-import type { AccountTokens } from "$shared/types/account-tokens";
 import type {
   LoginDto,
   RegisterDto,
@@ -47,46 +46,12 @@ export const useAuthMutations = () => {
     registerRequest,
     {
       onSuccess: (data) => {
-        // Обрабатываем разные форматы ответа от бекенда
-        let tokens: AccountTokens;
-
-        if (typeof data === "string") {
-          // Если бекенд возвращает просто строку токена
-          tokens = {
-            accessToken: data,
-            refreshToken: "", // Refresh token может быть в другом месте или отсутствовать
-          };
-        } else if (data && typeof data === "object") {
-          // Если бекенд возвращает объект
-          tokens = {
-            accessToken:
-              (data as AccountTokens).accessToken ||
-              (data as { token?: string }).token ||
-              "",
-            refreshToken:
-              (data as AccountTokens).refreshToken ||
-              (data as { refresh_token?: string }).refresh_token ||
-              "",
-          };
-        } else {
-          notificationApi.error({
-            message: "Ошибка: неверный формат ответа от сервера",
-            placement: "topLeft",
-            duration: 4.5,
-          });
+        if (typeof data !== "string" || !data.trim()) {
+          notificationApi.error({ message: "Токен не получен от сервера" });
           return;
         }
 
-        if (!tokens.accessToken) {
-          notificationApi.error({
-            message: "Ошибка: токен не получен от сервера",
-            placement: "topLeft",
-            duration: 4.5,
-          });
-          return;
-        }
-
-        setAuthTokens(tokens);
+        setAuthTokens({ accessToken: data.trim() });
         notificationApi.success({
           message: AUTH_NOTIFICATIONS.registerSuccess,
           placement: "topLeft",
@@ -120,46 +85,12 @@ export const useAuthMutations = () => {
     loginRequest,
     {
       onSuccess: (data) => {
-        // Обрабатываем разные форматы ответа от бекенда
-        let tokens: AccountTokens;
-
-        if (typeof data === "string") {
-          // Если бекенд возвращает просто строку токена
-          tokens = {
-            accessToken: data,
-            refreshToken: "", // Refresh token может быть в другом месте или отсутствовать
-          };
-        } else if (data && typeof data === "object") {
-          // Если бекенд возвращает объект
-          tokens = {
-            accessToken:
-              (data as AccountTokens).accessToken ||
-              (data as { token?: string }).token ||
-              "",
-            refreshToken:
-              (data as AccountTokens).refreshToken ||
-              (data as { refresh_token?: string }).refresh_token ||
-              "",
-          };
-        } else {
-          notificationApi.error({
-            message: "Ошибка: неверный формат ответа от сервера",
-            placement: "topLeft",
-            duration: 4.5,
-          });
+        if (typeof data !== "string" || !data.trim()) {
+          notificationApi.error({ message: "Токен не получен от сервера" });
           return;
         }
 
-        if (!tokens.accessToken) {
-          notificationApi.error({
-            message: "Ошибка: токен не получен от сервера",
-            placement: "topLeft",
-            duration: 4.5,
-          });
-          return;
-        }
-
-        setAuthTokens(tokens);
+        setAuthTokens({ accessToken: data.trim() });
         notificationApi.success({
           message: AUTH_NOTIFICATIONS.loginSuccess,
           placement: "topLeft",
