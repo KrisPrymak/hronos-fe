@@ -90,7 +90,6 @@ export const WorkTimePage = () => {
       date: values.date.format("YYYY-MM-DD"),
       hours: values.hours,
       projectId: values.projectId,
-      userId: 1, // TODO: получать из контекста текущего пользователя
     });
     setIsCreateModalOpen(false);
     createForm.resetFields();
