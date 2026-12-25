@@ -1,6 +1,6 @@
 import useSWR from "swr";
 
-import { reportsApiService } from "../news-api-service";
+import { reportsApiService } from "../reports-api-service";
 import { REPORTS_KEYS } from "../reports-url";
 
 export const useUsersCsvQuery = () => {

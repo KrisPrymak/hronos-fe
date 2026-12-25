@@ -1,5 +1,7 @@
 import { BaseApiService } from "../base-api-service/base-api-service";
 
+import type { FeedbackReportRow, ProjectReportRow, UserReportRow } from "./reports-types";
+
 import { REPORTS_URL } from "./reports-url";
 
 class ReportsApiService extends BaseApiService {
@@ -8,7 +10,7 @@ class ReportsApiService extends BaseApiService {
   }
 
   getUsersJson() {
-    return this.get<string>(REPORTS_URL.usersJson);
+    return this.get<UserReportRow[]>(REPORTS_URL.usersJson);
   }
 
   getProjectsCsv() {
@@ -16,7 +18,7 @@ class ReportsApiService extends BaseApiService {
   }
 
   getProjectsJson() {
-    return this.get<string>(REPORTS_URL.projectsJson);
+    return this.get<ProjectReportRow[]>(REPORTS_URL.projectsJson);
   }
 
   getFeedbackCsv() {
@@ -24,7 +26,7 @@ class ReportsApiService extends BaseApiService {
   }
 
   getFeedbackJson() {
-    return this.get<string>(REPORTS_URL.feedbackJson);
+    return this.get<FeedbackReportRow[]>(REPORTS_URL.feedbackJson);
   }
 }
 

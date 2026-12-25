@@ -65,7 +65,7 @@ export const ReportsPage = () => {
   const { feedbackCsv } = useFeedbackCsvQuery();
 
   const downloadReportJSON = (type: ReportType) => {
-    const jsonDataMap: Record<ReportType, string | undefined> = {
+    const jsonDataMap = {
       users: usersJson,
       projects: projectsJson,
       feedback: feedbackJson,
@@ -86,9 +86,11 @@ export const ReportsPage = () => {
       const blob = new Blob([JSON.stringify(jsonData, null, 2)], {
         type: "application/json",
       });
-      link.href = URL.createObjectURL(blob);
+      const url = URL.createObjectURL(blob);
+      link.href = url;
       link.download = fileName;
       link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
   };
 

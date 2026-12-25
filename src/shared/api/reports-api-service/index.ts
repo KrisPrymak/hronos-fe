@@ -1,2 +1,2 @@
 export * from "./hooks";
-export { reportsApiService } from "./news-api-service";
+export { reportsApiService } from "./reports-api-service";
