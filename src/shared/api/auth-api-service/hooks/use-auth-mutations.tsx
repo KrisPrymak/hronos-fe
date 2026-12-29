@@ -83,10 +83,17 @@ export const useAuthMutations = () => {
       },
       onError: (error: unknown) => {
         const axiosError = error as {
+          code?: string;
           response?: { status?: number; data?: { message?: string } };
         };
         const errorMessage =
-          axiosError?.response?.data?.message || AUTH_NOTIFICATIONS.loginError;
+          axiosError?.code === "ECONNABORTED" || axiosError?.code === "ETIMEDOUT"
+            ? "Сервер не ответил вовремя. Попробуйте войти повторно."
+            : !axiosError?.response
+              ? "Не удалось связаться с сервером. Проверьте подключение и повторите попытку."
+              : axiosError.response.status === 401
+                ? AUTH_NOTIFICATIONS.loginError
+                : axiosError.response.data?.message || "Не удалось выполнить вход. Попробуйте позже.";
 
         notificationApi.error({
           message: errorMessage,

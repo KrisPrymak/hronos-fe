@@ -15,6 +15,7 @@ export class BaseApiService {
   constructor() {
     this.axiosInstance = axios.create({
       baseURL: BaseUrl.API,
+      timeout: 30000,
       headers: {
         Accept: "application/json",
       },
